@@ -4,36 +4,45 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Luneva - Undangan & Kartu Ucapan Digital</title>
-    
-    <!-- Open Graph / Thumbnail Meta Tags -->
     <meta property="og:title" content="Luneva Store">
     <meta property="og:description" content="Solusi undangan digital dan kartu ucapan aesthetic buat bikin momen kamu makin berkesan. Praktis, modern, dan pastinya beda dari yang lain.">
-    <meta property="og:image" content="https://by-luneva.github.io/luneva/thumbnail.png">
+    <meta property="og:image" content="https://by-luneva.github.io/luneva/thumbnail.webp">
     <meta property="og:url" content="https://by-luneva.github.io/luneva/">
     <meta property="og:type" content="website">
-
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
     <style>
+        /* 1. BASE & SCROLLBAR */
         html { scroll-behavior: smooth; }
         body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #FAFAFA; color: #111827; }
         .font-serif { font-family: 'Cormorant Garamond', serif; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* 2. BISERENA SLOTS & KALIBRASI */
+        .biserena-slot { transition: box-shadow 0.2s ease, outline 0.2s ease, filter 0.2s ease; touch-action: manipulation; transform-origin: center center; }
+        .biserena-slot:active { filter: brightness(0.96); }
+        .slot-swap-selected { outline: 2.5px solid #B45309 !important; outline-offset: 1px; box-shadow: 0 0 0 5px rgba(180, 83, 9, 0.28) !important; z-index: 25 !important; }
+        .slot-calib-mode { touch-action: none !important; cursor: move !important; outline: 1.5px dashed rgba(37, 99, 235, 0.9); background-color: rgba(59, 130, 246, 0.22); }
+        .slot-calib-active { outline: 2.5px solid #2563EB !important; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.32) !important; background-color: rgba(37, 99, 235, 0.3) !important; z-index: 29 !important; }
+
+        /* 3. EDITOR CROP & ANIMASI */
+        #editor-stage { touch-action: none; user-select: none; -webkit-user-select: none; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .animate-spin-fast { animation: spin 0.8s linear infinite; }
     </style>
 </head>
 <body class="antialiased selection:bg-[#B45309] selection:text-white min-h-screen flex flex-col justify-between">
-
     <div>
-        <!-- HEADER / NAVBAR -->
+        <!-- 1. HEADER & NAVBAR -->
         <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-xl border-b border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
             <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
                 <div class="flex items-center space-x-3">
-                    <button onclick="toggleMenu()" class="p-2.5 bg-slate-100 hover:bg-slate-200 border border-slate-200/60 rounded-xl text-slate-700 transition shadow-sm active:scale-95">
+                    <button onclick="toggleMenu()" aria-label="Buka Menu" class="p-2.5 bg-slate-100 hover:bg-slate-200 border border-slate-200/60 rounded-xl text-slate-700 transition shadow-sm active:scale-95">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                     </button>
                     <a href="#" onclick="showCatalog(); return false;" class="flex items-center space-x-2.5 group">
-                        <img src="logo.png" alt="Luneva Logo" class="w-10 h-10 rounded-xl shadow-sm object-contain bg-white border border-slate-100 group-hover:scale-105 transition">
+                        <img src="logo.webp" alt="Luneva Logo" onerror="this.style.display='none'" class="w-10 h-10 rounded-xl shadow-sm object-contain bg-white border border-slate-100 group-hover:scale-105 transition">
                         <span class="font-serif text-2xl font-semibold tracking-wider text-slate-900">LUNÉVA<span class="text-[#B45309]">.</span></span>
                     </a>
                 </div>
@@ -42,7 +51,7 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
                         <span>Konsultasi / Tanya-tanya</span>
                     </a>
-                    <button id="cart-btn-icon" onclick="toggleCart()" class="relative p-2.5 bg-slate-100 hover:bg-slate-200 border border-slate-200/60 rounded-xl text-slate-700 transition shadow-sm active:scale-95">
+                    <button id="cart-btn-icon" onclick="toggleCart()" aria-label="Keranjang" class="relative p-2.5 bg-slate-100 hover:bg-slate-200 border border-slate-200/60 rounded-xl text-slate-700 transition shadow-sm active:scale-95">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                         <span id="cart-count" class="absolute -top-1 -right-1 bg-[#B45309] text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold shadow-md">0</span>
                     </button>
@@ -50,8 +59,8 @@
             </div>
         </header>
 
-        <!-- SIDEBAR MENU -->
-        <div id="nav-menu" class="fixed inset-0 z-50 bg-black/0 backdrop-blur-none hidden transition-all duration-300 flex justify-start">
+        <!-- 2. SIDEBAR NAVIGASI -->
+        <div id="nav-menu" onclick="if(event.target===this) toggleMenu()" class="fixed inset-0 z-50 bg-black/0 backdrop-blur-none hidden transition-all duration-300 flex justify-start">
             <div id="nav-sidebar" class="w-80 max-w-[85vw] bg-white h-full p-6 flex flex-col justify-between shadow-2xl border-r border-slate-100 transform -translate-x-full transition-transform duration-300 overflow-y-auto no-scrollbar">
                 <div>
                     <div class="flex justify-between items-center mb-6 pb-3 border-b border-slate-100">
@@ -63,19 +72,12 @@
                         <button onclick="selectMenuCategory('all')" class="w-full text-left px-4 py-3 bg-slate-50 hover:bg-slate-100 border border-slate-100 rounded-2xl text-xs font-semibold text-slate-800 transition flex items-center justify-between group"><span>Semua Produk</span><svg class="w-4 h-4 text-[#B45309] transition group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
                         <button onclick="selectMenuCategory('wedding')" class="w-full text-left px-4 py-3 bg-slate-50 hover:bg-slate-100 border border-slate-100 rounded-2xl text-xs font-semibold text-slate-800 transition flex items-center justify-between group"><span>Undangan Pernikahan</span><svg class="w-4 h-4 text-[#B45309] transition group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
                         <button onclick="selectMenuCategory('greeting')" class="w-full text-left px-4 py-3 bg-slate-50 hover:bg-slate-100 border border-slate-100 rounded-2xl text-xs font-semibold text-slate-800 transition flex items-center justify-between group"><span>Kartu Ucapan Digital</span><svg class="w-4 h-4 text-[#B45309] transition group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+                        <button onclick="selectMenuCategory('feed')" class="w-full text-left px-4 py-3 bg-slate-50 hover:bg-slate-100 border border-slate-100 rounded-2xl text-xs font-semibold text-slate-800 transition flex items-center justify-between group"><span>Desain Feed IG</span><svg class="w-4 h-4 text-[#B45309] transition group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
                     </div>
-
-                    <!-- Media Sosial -->
                     <div class="mt-6 pt-4 border-t border-slate-100 space-y-2">
                         <h4 class="font-serif font-semibold text-[11px] text-[#B45309] mb-2 uppercase tracking-widest">Media Sosial</h4>
-                        <a href="https://www.instagram.com/luneva.moments?utm_source=qr&igsh=MTFsdGJhbzV3NjJkaw==" target="_blank" class="w-full text-left px-4 py-3 bg-slate-50 hover:bg-slate-100 border border-slate-100 rounded-2xl text-xs font-semibold text-slate-800 transition flex items-center justify-between group">
-                            <span>Instagram Luneva</span>
-                            <svg class="w-4 h-4 text-[#B45309] transition group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                        </a>
-                        <a href="https://tiktok.com/@by.luneva8" target="_blank" class="w-full text-left px-4 py-3 bg-slate-50 hover:bg-slate-100 border border-slate-100 rounded-2xl text-xs font-semibold text-slate-800 transition flex items-center justify-between group">
-                            <span>TikTok Luneva</span>
-                            <svg class="w-4 h-4 text-[#B45309] transition group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                        </a>
+                        <a href="https://www.instagram.com/luneva.moments?utm_source=qr&igsh=MTFsdGJhbzV3NjJkaw==" target="_blank" class="w-full text-left px-4 py-3 bg-slate-50 hover:bg-slate-100 border border-slate-100 rounded-2xl text-xs font-semibold text-slate-800 transition flex items-center justify-between group"><span>Instagram Luneva</span><svg class="w-4 h-4 text-[#B45309] transition group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></a>
+                        <a href="https://tiktok.com/@by.luneva8" target="_blank" class="w-full text-left px-4 py-3 bg-slate-50 hover:bg-slate-100 border border-slate-100 rounded-2xl text-xs font-semibold text-slate-800 transition flex items-center justify-between group"><span>TikTok Luneva</span><svg class="w-4 h-4 text-[#B45309] transition group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></a>
                     </div>
                 </div>
                 <div class="border-t border-slate-100 pt-4 mt-4">
@@ -85,35 +87,71 @@
             </div>
         </div>
 
-        <!-- KONTEN UTAMA: KATALOG -->
+        <!-- 3. KATALOG PRODUK -->
         <main id="catalog-section" class="py-8 max-w-6xl mx-auto px-4 sm:px-6 transition-all duration-300">
             <div class="text-center mb-8">
                 <h1 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 mb-2">Katalog Digital Eksklusif</h1>
-                <p class="text-xs sm:text-sm text-slate-500 max-w-lg mx-auto">Pilih undangan digital atau kartu ucapan interaktif terbaik untuk momen spesial Anda.</p>
+                <p class="text-xs sm:text-sm text-slate-500 max-w-lg mx-auto">Pilih undangan digital, kartu ucapan interaktif, atau desain feed IG aesthetic untuk momen spesial Anda.</p>
             </div>
-
             <div class="mb-8">
                 <div class="flex items-center space-x-2 overflow-x-auto no-scrollbar py-1 px-1 max-w-xl mx-auto justify-start sm:justify-center">
                     <button onclick="filterCategory('all', this)" id="btn-all" class="filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold bg-slate-900 text-white transition shadow-sm">Semua Produk</button>
                     <button onclick="filterCategory('wedding', this)" id="btn-wedding" class="filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 transition">Undangan Pernikahan</button>
                     <button onclick="filterCategory('greeting', this)" id="btn-greeting" class="filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 transition">Kartu Ucapan</button>
+                    <button onclick="filterCategory('feed', this)" id="btn-feed" class="filter-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 transition">Desain Feed IG</button>
                 </div>
             </div>
-
-            <div id="product-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-6"></div>
+            <div id="product-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6"></div>
         </main>
 
-        <!-- SECTION DETAIL PRODUK -->
-        <section id="detail-section" class="hidden py-8 max-w-2xl mx-auto px-4 transform opacity-0 translate-y-3 transition-all duration-300">
+        <!-- 4. DETAIL PRODUK & STICKY CTA -->
+        <section id="detail-section" class="hidden pt-6 pb-28 max-w-2xl mx-auto px-4 transform opacity-0 translate-y-3 transition-all duration-300">
             <button onclick="showCatalog()" class="mb-5 inline-flex items-center space-x-2 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-white border border-slate-200 px-4 py-2.5 rounded-xl shadow-sm transition group">
                 <svg class="w-4 h-4 text-[#B45309] transition group-hover:-translate-x-1" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
                 <span>Kembali ke Katalog</span>
             </button>
-            <div id="detail-content" class="bg-white rounded-3xl p-6 sm:p-10 border border-slate-100 shadow-xl"></div>
+            <div id="detail-content" class="bg-white rounded-3xl p-5 sm:p-8 border border-slate-100 shadow-xl"></div>
         </section>
+        <div id="detail-sticky-bar" class="hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-xl border-t border-slate-200/80 px-4 py-3 shadow-[0_-6px_24px_rgba(0,0,0,0.06)]">
+            <div id="detail-sticky-inner" class="max-w-2xl mx-auto"></div>
+        </div>
 
-        <!-- MODAL KERANJANG -->
-        <div id="cart-modal" class="fixed inset-0 z-50 bg-black/0 backdrop-blur-none hidden transition-all duration-300 flex justify-end">
+        <!-- 5. MODAL EDITOR CROP FOTO -->
+        <div id="photo-editor-modal" onclick="if(event.target===this) closePhotoEditor()" class="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-100 max-h-[92vh] overflow-y-auto no-scrollbar">
+                <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+                    <div>
+                        <span id="editor-slot-badge" class="text-[10px] font-bold uppercase tracking-wider text-[#B45309] block">Slot #1</span>
+                        <h3 id="editor-slot-title" class="font-serif font-bold text-lg text-slate-900">Atur Crop Foto</h3>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="editor-zoom-val" class="text-[11px] font-bold text-[#B45309] bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200/70">100%</span>
+                        <button type="button" onclick="closePhotoEditor()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center">✕</button>
+                    </div>
+                </div>
+                <div class="bg-slate-900/95 rounded-2xl p-4 mb-3.5 flex flex-col items-center justify-center relative overflow-hidden">
+                    <div id="editor-stage" class="relative overflow-hidden bg-neutral-900 border-2 border-white/80 shadow-lg cursor-grab active:cursor-grabbing flex items-center justify-center">
+                        <img id="editor-preview-img" src="" alt="Preview Crop" draggable="false" class="max-w-none select-none pointer-events-none">
+                        <div class="absolute inset-0 pointer-events-none border border-white/30 grid grid-cols-3 grid-rows-3">
+                            <div class="border-r border-b border-white/20"></div><div class="border-r border-b border-white/20"></div><div class="border-b border-white/20"></div>
+                            <div class="border-r border-b border-white/20"></div><div class="border-r border-b border-white/20"></div><div class="border-b border-white/20"></div>
+                            <div class="border-r border-white/20"></div><div class="border-r border-white/20"></div><div></div>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-300 mt-2.5 text-center leading-relaxed">Seret 1 jari untuk geser posisi • Cubit 2 jari untuk perbesar / perkecil (zoom)</p>
+                </div>
+                <div class="mb-4">
+                    <button type="button" onclick="resetEditorTransform()" class="w-full py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition"><span>↺ Reset Posisi & Zoom</span></button>
+                </div>
+                <div class="flex gap-2">
+                    <button type="button" onclick="replacePhotoFromEditor()" class="flex-1 py-3 px-3 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-semibold rounded-2xl transition">Ganti Foto</button>
+                    <button type="button" onclick="savePhotoEditor()" class="flex-[1.4] py-3 px-4 bg-[#B45309] hover:bg-slate-900 text-white text-xs font-semibold rounded-2xl shadow-md transition">Simpan Crop</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. MODAL KERANJANG -->
+        <div id="cart-modal" onclick="if(event.target===this) toggleCart()" class="fixed inset-0 z-50 bg-black/0 backdrop-blur-none hidden transition-all duration-300 flex justify-end">
             <div id="cart-drawer" class="w-full max-w-sm bg-white h-full p-6 flex flex-col justify-between shadow-2xl border-l border-slate-100 transform translate-x-full transition-transform duration-300">
                 <div>
                     <div class="flex justify-between items-center mb-5 pb-3 border-b border-slate-100">
@@ -130,299 +168,843 @@
         </div>
     </div>
 
-    <!-- FOOTER -->
-    <footer class="bg-white border-t border-slate-100 py-6 mt-12 text-center text-xs text-slate-500">
+    <!-- 7. FOOTER & ELEMEN BANTU -->
+    <footer id="main-footer" class="bg-white border-t border-slate-100 py-6 mt-12 text-center text-xs text-slate-500">
         <p>&copy; 2026 LUNÉVA Digital. All rights reserved. | Butuh bantuan? <a href="https://wa.me/6283161711216" target="_blank" class="text-[#B45309] font-semibold hover:underline">Hubungi Kami</a></p>
     </footer>
+    <input type="file" id="feed-slot-file-input" accept="image/*" class="hidden">
+    <div id="toast-banner" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-all duration-300 text-center max-w-[90vw]"></div>
 
-    <!-- SCRIPT -->
     <script>
+        /* ============================================================
+           1. KONFIGURASI, DATA PRODUK & STATE GLOBAL
+           ============================================================ */
+        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbypZbEzL6A_BvShwpZziW3p8TdhhmIhgQpsoKTTHzfihO7OIqoGdmwGHijTKIZkU8JF/exec";
+        const WA_NUMBER = "6283161711216";
+        const CALIBRATION_STORAGE_KEY = "luneva_biserena_slots_v4_10slots";
+
         const products = [
-            { 
-                id: 5, 
-                name: "LittleNote.co", 
-                price: 7000, 
-                category: "greeting", 
-                isNew: true,
-                intro: "Mau ngasih kejutan ulang tahun atau momen spesial buat orang tersayang dengan sentuhan personal yang unik dan manis? LittleNote.co hadir dengan konsep kartu ucapan interaktif berbalut desain aesthetic, lengkap dengan fitur kunci sandi PIN rahasia, pemutar musik romantis, galeri kenangan, hingga ritual tiup lilin digital yang interaktif.",
-                previewUrl: "https://by-luneva.github.io/LittleNote.co/", 
-                orderUrl: "https://wa.me/p/39819310540989530/6283161711216",
-                cover: "littlenote.co.png" 
-            },
-            { 
-                id: 4, 
-                name: "Spidey-Card", 
-                price: 10000, 
-                category: "greeting", 
-                isNew: false,
-                intro: "Mau ngasih kejutan ulang tahun atau momen seru buat doi, sahabat, atau anak tersayang dengan tema superhero yang super keren? Spidey-Card hadir dengan konsep ala pahlawan laba-laba yang dinamis, memadukan visual web-slinging yang interaktif serta pengalaman digital penuh animasi seru.",
-                previewUrl: "https://by-luneva.github.io/spidey-card/", 
-                orderUrl: "https://wa.me/p/28669345862674407/6283161711216",
-                cover: "spidey-card.png" 
-            },
-            { 
-                id: 3, 
-                name: "Lunar Vellum", 
-                price: 10000, 
-                category: "greeting", 
-                isNew: false,
-                intro: "Mau ngasih surprise anniversary atau selebrasi buat doi tapi bosen sama kado yang gitu-gitu aja? Lunar Vellum hadir dengan konsep vintage vellum yang super aesthetic, memadukan visual retro yang timeless serta experience digital interaktif yang dijamin bikin doi tersentuh.",
-                previewUrl: "https://by-luneva.github.io/lunar-vellum/", 
-                orderUrl: "https://wa.me/p/28580191748239048/6283161711216",
-                cover: "lunar-vellum.png" 
-            },
-            { 
-                id: 1, 
-                name: "AstroLuv", 
-                price: 10000, 
-                category: "greeting", 
-                isNew: false,
-                intro: "Mau ngasih kejutan ulang tahun atau momen spesial buat orang tersayang tapi bingung cari kado yang beda? AstroLuv hadir dengan konsep galaksi antariksa yang super aesthetic, memadukan visual modern yang dreamy serta experience digital interaktif yang dijamin bikin hari istimewanya makin berkesan.",
-                previewUrl: "https://by-luneva.github.io/astroluv/", 
-                orderUrl: "https://wa.me/p/27047705608237839/6283161711216",
-                cover: "astroluv.png" 
-            },
-            { 
-                id: 2, 
-                name: "Baswara Vows", 
-                price: 35000, 
-                category: "wedding", 
-                isNew: false,
-                intro: "Mau nikahan pakai undangan website yang kelihatan mewah, berkelas, dan bebas diatur sendiri tanpa ribet? Baswara Vows hadir dengan fleksibilitas penuh untuk mewujudkan undangan digital impian kalian, memadukan estetika klasik Nusantara dan sentuhan modern luxury yang super elegan.",
-                previewUrl: "https://by-luneva.github.io/baswara-vows/", 
-                orderUrl: "https://wa.me/p/28219534654353908/6283161711216",
-                cover: "baswara-vows.png" 
-            }
+            { id: 7, name: "Wishora", price: 20000, category: "greeting", isNew: true, intro: "Mau ngasih kejutan ulang tahun yang anti-mainstream, seru, dan bikin orang tersayang senyum-senyum sendiri? Wishora hadir sebagai kartu ucapan ulang tahun digital penuh kejutan yang memadukan visual aesthetic manis, kartu pesan spesial yang menyentuh hati, serta pengalaman interaktif berupa mini-game seru yang bikin momen bertambahnya usia jadi jauh lebih berkesan.", previewUrl: "https://by-luneva.github.io/wishora/", orderUrl: "https://wa.me/6283161711216?text=Halo%20LUN%C3%89VA%2C%20saya%20tertarik%20pesan%20kartu%20ucapan%20Wishora", cover: "wishora.webp" },
+            { id: 6, name: "Biserena Feed IG", price: 15000, category: "feed", isNew: true, intro: "Desain Feed IG tema Biserena Pastel Scrapbook & Coquette dengan konsep panorama 3 grid menyambung (10 slot foto). Ketuk tanda tambah (+) pada setiap kotak foto, lalu geser & cubit untuk mengatur crop fotomu!", previewUrl: "#", orderUrl: "https://wa.me/6283161711216?text=Halo%20LUN%C3%89VA%2C%20saya%20tertarik%20pesan%20Desain%20Feed%20IG%20(Biserena)", cover: "biserena.webp" },
+            { id: 5, name: "LittleNote.co", price: 7000, category: "greeting", isNew: false, intro: "Mau ngasih kejutan ulang tahun atau momen spesial buat orang tersayang dengan sentuhan personal yang unik dan manis? LittleNote.co hadir dengan konsep kartu ucapan interaktif berbalut desain aesthetic, lengkap dengan fitur kunci sandi PIN rahasia, pemutar musik romantis, galeri kenangan, hingga ritual tiup lilin digital yang interaktif.", previewUrl: "https://by-luneva.github.io/LittleNote.co/", orderUrl: "https://wa.me/p/39819310540989530/6283161711216", cover: "littlenote.co.webp" },
+            { id: 4, name: "Spidey-Card", price: 10000, category: "greeting", isNew: false, intro: "Mau ngasih kejutan ulang tahun atau momen seru buat doi, sahabat, atau anak tersayang dengan tema superhero yang super keren? Spidey-Card hadir dengan konsep ala pahlawan laba-laba yang dinamis, memadukan visual web-slinging yang interaktif serta pengalaman digital penuh animasi seru.", previewUrl: "https://by-luneva.github.io/spidey-card/", orderUrl: "https://wa.me/p/28669345862674407/6283161711216", cover: "spideycard.webp" },
+            { id: 3, name: "Lunar Vellum", price: 10000, category: "greeting", isNew: false, intro: "Mau ngasih surprise anniversary atau selebrasi buat doi tapi bosen sama kado yang gitu-gitu aja? Lunar Vellum hadir dengan konsep vintage vellum yang super aesthetic, memadukan visual retro yang timeless serta experience digital interaktif yang dijamin bikin doi tersentuh.", previewUrl: "https://by-luneva.github.io/lunar-vellum/", orderUrl: "https://wa.me/p/28580191748239048/6283161711216", cover: "lunarvellum.webp" },
+            { id: 1, name: "AstroLuv", price: 10000, category: "greeting", isNew: false, intro: "Mau ngasih kejutan ulang tahun atau momen spesial buat orang tersayang tapi bingung cari kado yang beda? AstroLuv hadir dengan konsep galaksi antariksa yang super aesthetic, memadukan visual modern yang dreamy serta experience digital interaktif yang dijamin bikin hari istimewanya makin berkesan.", previewUrl: "https://by-luneva.github.io/astroluv/", orderUrl: "https://wa.me/p/27047705608237839/6283161711216", cover: "astroluv.webp" },
+            { id: 2, name: "Baswara Vows", price: 35000, category: "wedding", isNew: false, intro: "Mau nikahan pakai undangan website yang kelihatan mewah, berkelas, dan bebas diatur sendiri tanpa ribet? Baswara Vows hadir dengan fleksibilitas penuh untuk mewujudkan undangan digital impian kalian, memadukan estetika klasik Nusantara dan sentuhan modern luxury yang super elegan.", previewUrl: "https://by-luneva.github.io/baswara-vows/", orderUrl: "https://wa.me/p/28219534654353908/6283161711216", cover: "baswaravows.webp" }
         ];
 
-        if (!history.state) history.replaceState({ view: 'catalog' }, '');
+        /* BISERENA_SLOTS_START */
+        let BISERENA_SLOTS = [
+            { id: 0, num: 1,  title: "Bingkai Bunga Utama (Feed 1)",   left: 8.15,  top: 29.80, width: 17.50, height: 42.60, rotate: 0,     zIndex: 5, maskDataUrl: null },
+            { id: 1, num: 2,  title: "Filmstrip Cokelat Atas (Feed 2)", left: 40.50, top: 27.60, width: 9.80,  height: 24.40, rotate: -8.5,  zIndex: 5, maskDataUrl: null },
+            { id: 2, num: 3,  title: "Filmstrip Cokelat Bawah (Feed 2)",left: 43.35, top: 53.60, width: 9.80,  height: 24.40, rotate: -8.5,  zIndex: 5, maskDataUrl: null },
+            { id: 3, num: 4,  title: "Window Browser Pink (Feed 2)",    left: 54.05, top: 15.65, width: 17.55, height: 24.75, rotate: 0,     zIndex: 5, maskDataUrl: null },
+            { id: 4, num: 5,  title: "Layar Kamera Digital (Feed 2)",   left: 52.90, top: 72.60, width: 9.85,  height: 16.30, rotate: 6.5,   zIndex: 5, maskDataUrl: null },
+            { id: 5, num: 6,  title: "Photobooth Putih #1 (Atas)",      left: 76.95, top: 13.70, width: 7.75,  height: 17.40, rotate: 27.5,  zIndex: 5, maskDataUrl: null },
+            { id: 6, num: 7,  title: "Photobooth Putih #2 (Tengah)",    left: 72.75, top: 33.70, width: 7.75,  height: 17.40, rotate: 27.5,  zIndex: 5, maskDataUrl: null },
+            { id: 7, num: 8,  title: "Photobooth Putih #3 (Bawah)",     left: 68.55, top: 53.70, width: 7.75,  height: 17.40, rotate: 27.5,  zIndex: 5, maskDataUrl: null },
+            { id: 8, num: 9,  title: "Window Kuning Bawah (Feed 3)",    left: 77.75, top: 60.45, width: 11.30, height: 28.40, rotate: 0,     zIndex: 5, maskDataUrl: null },
+            { id: 9, num: 10, title: "Window Kuning Atas (Feed 3)",     left: 86.45, top: 34.15, width: 11.45, height: 34.30, rotate: 0,     zIndex: 5, maskDataUrl: null }
+        ];
+        /* BISERENA_SLOTS_END */
 
-        function toggleMenu() {
-            const m = document.getElementById('nav-menu'), s = document.getElementById('nav-sidebar');
-            if (m.classList.contains('hidden')) { history.pushState({ modal: 'menu' }, ''); m.classList.remove('hidden'); setTimeout(() => { m.classList.remove('bg-black/0'); m.classList.add('bg-black/40', 'backdrop-blur-sm'); s.classList.remove('-translate-x-full'); }, 10); }
-            else { history.back(); }
+        const DEFAULT_BISERENA_SLOTS_BACKUP = JSON.parse(JSON.stringify(BISERENA_SLOTS));
+        const TOTAL_FEED_SLOTS = BISERENA_SLOTS.length;
+        const createDefaultTransform = () => ({ panX: 0, panY: 0, zoom: 100 });
+
+        let hasUserSavedCalibration = false, hasAutoSnappedSlots = false;
+        let biserenaBaseImageObj = null, biserenaCutoutOverlayUrl = null, biserenaCanvasAspect = 9 / 4;
+        let feedSlots = Array(TOTAL_FEED_SLOTS).fill(null), activeSlotIndex = null, swapSourceIndex = null;
+        let isCalibrationMode = new URLSearchParams(window.location.search).get('kalibrasi') === '1';
+        let calibSelectedSlot = 0, secretTapCount = 0, cart = [], hasPushedSubState = false;
+        let editorState = { slotIndex: null, panX: 0, panY: 0, zoom: 100 };
+
+        (function restoreSavedCalibration() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(CALIBRATION_STORAGE_KEY) || 'null');
+                if (Array.isArray(saved) && saved.length === TOTAL_FEED_SLOTS) {
+                    saved.forEach((item, i) => ['left', 'top', 'width', 'height', 'rotate'].forEach(k => { if (typeof item[k] === 'number') BISERENA_SLOTS[i][k] = item[k]; }));
+                    hasUserSavedCalibration = true;
+                }
+            } catch (_) {}
+        })();
+
+        function showToast(text) {
+            const el = document.getElementById('toast-banner');
+            if (!el) return;
+            el.textContent = text;
+            el.classList.remove('opacity-0', 'translate-y-2');
+            el.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(el._timer);
+            el._timer = setTimeout(() => { el.classList.add('opacity-0', 'translate-y-2'); el.classList.remove('opacity-100', 'translate-y-0'); }, 2500);
         }
-        function closeMenuDOM() {
-            const m = document.getElementById('nav-menu'), s = document.getElementById('nav-sidebar');
-            m.classList.remove('bg-black/40', 'backdrop-blur-sm'); m.classList.add('bg-black/0'); s.classList.add('-translate-x-full');
+
+        /* ============================================================
+           2. DETEKSI SLOT HIJAU & LAPISAN ORNAMEN BISERENA
+           ============================================================ */
+        function snapSlotsToGreenOpenings() {
+            const processImage = (img) => {
+                biserenaBaseImageObj = img;
+                const W = img.naturalWidth, H = img.naturalHeight;
+                if (!W || !H) return;
+                biserenaCanvasAspect = W / H;
+                const wrapper = document.getElementById('biserena-canvas-wrapper');
+                if (wrapper) wrapper.style.aspectRatio = `${W} / ${H}`;
+                if (hasAutoSnappedSlots) { applyCutoutOverlayToDOM(); return; }
+
+                try {
+                    const canvas = Object.assign(document.createElement('canvas'), { width: W, height: H });
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+                    const data = ctx.getImageData(0, 0, W, H).data;
+                    const isGreenCore = (p4) => {
+                        const r = data[p4], g = data[p4 + 1], b = data[p4 + 2];
+                        return g > 85 && g > r * 1.32 && g > b * 1.42 && (g - Math.max(r, b)) > 28;
+                    };
+
+                    const visited = new Uint8Array(W * H), queue = new Int32Array(W * H), components = [], minArea = W * H * 0.0025;
+                    for (let y = 0; y < H; y++) {
+                        for (let x = 0; x < W; x++) {
+                            const startIdx = y * W + x;
+                            if (visited[startIdx] || !isGreenCore(startIdx * 4)) continue;
+                            let head = 0, tail = 0, sumX = 0, sumY = 0;
+                            queue[tail++] = startIdx; visited[startIdx] = 1;
+                            const ptsX = [], ptsY = [];
+                            while (head < tail) {
+                                const curr = queue[head++], cx = curr % W, cy = (curr - cx) / W;
+                                ptsX.push(cx); ptsY.push(cy); sumX += cx; sumY += cy;
+                                const nbs = [cx > 0 ? curr - 1 : -1, cx + 1 < W ? curr + 1 : -1, cy > 0 ? curr - W : -1, cy + 1 < H ? curr + W : -1];
+                                for (let k = 0; k < 4; k++) {
+                                    const nb = nbs[k];
+                                    if (nb >= 0 && !visited[nb] && isGreenCore(nb * 4)) { visited[nb] = 1; queue[tail++] = nb; }
+                                }
+                            }
+                            if (ptsX.length >= minArea) components.push({ ptsX, ptsY, nPts: ptsX.length, meanX: sumX / ptsX.length, meanY: sumY / ptsY.length });
+                        }
+                    }
+
+                    const overlayImgData = ctx.createImageData(W, H), oData = overlayImgData.data;
+                    for (let i = 0; i < W * H; i++) {
+                        const p4 = i * 4, r = data[p4], g = data[p4 + 1], b = data[p4 + 2], a = data[p4 + 3], greenExcess = g - Math.max(r, b);
+                        if (g > 80 && g > r * 1.25 && g > b * 1.32 && greenExcess > 22) {
+                            oData[p4] = r; oData[p4 + 1] = Math.min(g, Math.max(r, b)); oData[p4 + 2] = b;
+                            oData[p4 + 3] = Math.max(0, Math.min(255, Math.round((46 - greenExcess) * 10)));
+                        } else { oData[p4] = r; oData[p4 + 1] = g; oData[p4 + 2] = b; oData[p4 + 3] = a; }
+                    }
+                    const ovCanvas = Object.assign(document.createElement('canvas'), { width: W, height: H });
+                    ovCanvas.getContext('2d').putImageData(overlayImgData, 0, 0);
+                    biserenaCutoutOverlayUrl = ovCanvas.toDataURL('image/webp');
+                    applyCutoutOverlayToDOM();
+
+                    if (components.length >= TOTAL_FEED_SLOTS) {
+                        const usedComp = new Set();
+                        BISERENA_SLOTS.forEach((s) => {
+                            const targetX = ((s.left + s.width / 2) / 100) * W, targetY = ((s.top + s.height / 2) / 100) * H;
+                            let bestIdx = -1, bestDist = Infinity;
+                            components.forEach((comp, cIdx) => {
+                                if (usedComp.has(cIdx)) return;
+                                const dist = Math.hypot(comp.meanX - targetX, comp.meanY - targetY);
+                                if (dist < bestDist) { bestDist = dist; bestIdx = cIdx; }
+                            });
+                            if (bestIdx === -1) return;
+                            usedComp.add(bestIdx);
+                            const comp = components[bestIdx];
+
+                            let deg = s.rotate;
+                            if (Math.abs(s.rotate) > 1.0) {
+                                let sxx = 0, syy = 0, sxy = 0;
+                                for (let k = 0; k < comp.nPts; k++) { const dx = comp.ptsX[k] - comp.meanX, dy = comp.ptsY[k] - comp.meanY; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
+                                let calcDeg = (0.5 * Math.atan2(2 * sxy, sxx - syy) * 180) / Math.PI;
+                                while (calcDeg > 45) calcDeg -= 90;
+                                while (calcDeg < -45) calcDeg += 90;
+                                if (Math.abs(calcDeg - s.rotate) < 6) deg = calcDeg;
+                            }
+
+                            const rad = (deg * Math.PI) / 180, cosA = Math.cos(rad), sinA = Math.sin(rad);
+                            let minU = Infinity, maxU = -Infinity, minV = Infinity, maxV = -Infinity;
+                            for (let k = 0; k < comp.nPts; k++) {
+                                const dx = comp.ptsX[k] - comp.meanX, dy = comp.ptsY[k] - comp.meanY, u = dx * cosA + dy * sinA, v = -dx * sinA + dy * cosA;
+                                if (u < minU) minU = u; if (u > maxU) maxU = u; if (v < minV) minV = v; if (v > maxV) maxV = v;
+                            }
+
+                            const padPx = 2.5, boxW = (maxU - minU) + padPx * 2, boxH = (maxV - minV) + padPx * 2;
+                            const midU = (minU + maxU) / 2, midV = (minV + maxV) / 2;
+                            const trueCX = comp.meanX + midU * cosA - midV * sinA, trueCY = comp.meanY + midU * sinA + midV * cosA;
+
+                            if (!hasUserSavedCalibration) {
+                                s.left = +(((trueCX - boxW / 2) / W) * 100).toFixed(2);
+                                s.top = +(((trueCY - boxH / 2) / H) * 100).toFixed(2);
+                                s.width = +((boxW / W) * 100).toFixed(2);
+                                s.height = +((boxH / H) * 100).toFixed(2);
+                                s.rotate = +deg.toFixed(2);
+                            }
+
+                            const mW = Math.max(40, Math.round(boxW)), mH = Math.max(40, Math.round(boxH));
+                            const mCanvas = Object.assign(document.createElement('canvas'), { width: mW, height: mH });
+                            const mCtx = mCanvas.getContext('2d'), mImgData = mCtx.createImageData(mW, mH), mArr = mImgData.data;
+                            for (let k = 0; k < comp.nPts; k++) {
+                                const dx = comp.ptsX[k] - trueCX, dy = comp.ptsY[k] - trueCY;
+                                const px = Math.floor(dx * cosA + dy * sinA + boxW / 2), py = Math.floor(-dx * sinA + dy * cosA + boxH / 2);
+                                for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) {
+                                    const tx = px + ox, ty = py + oy;
+                                    if (tx >= 0 && tx < mW && ty >= 0 && ty < mH) mArr[(ty * mW + tx) * 4 + 3] = 255;
+                                }
+                            }
+                            mCtx.putImageData(mImgData, 0, 0);
+                            s.maskDataUrl = mCanvas.toDataURL('image/webp');
+                        });
+                    }
+                    hasAutoSnappedSlots = true;
+                    applySlotPositionsToDOM();
+                } catch (_) {}
+            };
+
+            if (biserenaBaseImageObj && biserenaBaseImageObj.complete) processImage(biserenaBaseImageObj);
+            else { const img = new Image(); img.crossOrigin = 'anonymous'; img.onload = () => processImage(img); img.src = 'biserena.webp'; }
+        }
+
+        function applyCutoutOverlayToDOM() {
+            const ovEl = document.getElementById('biserena-cutout-overlay');
+            if (ovEl && biserenaCutoutOverlayUrl) { ovEl.src = biserenaCutoutOverlayUrl; ovEl.classList.remove('hidden'); }
+        }
+
+        function applySlotPositionsToDOM() {
+            BISERENA_SLOTS.forEach((s, i) => {
+                const el = document.getElementById(`feed-slot-${i}`);
+                if (el) Object.assign(el.style, { left: `${s.left}%`, top: `${s.top}%`, width: `${s.width}%`, height: `${s.height}%`, transform: `rotate(${s.rotate}deg)`, zIndex: `${s.zIndex}` });
+            });
+            renderFeedSlotsUI();
+            if (isCalibrationMode) syncCalibrationPanelUI();
+        }
+
+        /* ============================================================
+           3. KALIBRASI MANUAL SLOT (5X KETUK LABEL PRODUK)
+           ============================================================ */
+        function handleSecretCalibrationTap() {
+            secretTapCount++;
+            clearTimeout(window._secretTapTimer);
+            window._secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 1800);
+            if (secretTapCount >= 5) { secretTapCount = 0; toggleCalibrationMode(); }
+        }
+
+        function toggleCalibrationMode() {
+            isCalibrationMode = !isCalibrationMode;
+            document.getElementById('calibration-panel')?.classList.toggle('hidden', !isCalibrationMode);
+            renderFeedSlotsUI();
+            if (isCalibrationMode) { syncCalibrationPanelUI(); showToast('Mode Atur Slot Manual Aktif (geser kotak biru di kanvas)'); }
+        }
+
+        function selectCalibSlot(idx) {
+            calibSelectedSlot = parseInt(idx, 10) || 0;
+            scrollFeedPanel(calibSelectedSlot === 0 ? 0 : (calibSelectedSlot <= 4 ? 1 : 2));
+            renderFeedSlotsUI(); syncCalibrationPanelUI();
+        }
+
+        function syncCalibrationPanelUI() {
+            const s = BISERENA_SLOTS[calibSelectedSlot];
+            if (!s) return;
+            Object.entries({ 'calib-slot-select': calibSelectedSlot, 'calib-input-left': s.left, 'calib-input-top': s.top, 'calib-input-width': s.width, 'calib-input-height': s.height, 'calib-input-rotate': s.rotate, 'calib-slider-rotate': s.rotate })
+                .forEach(([id, val]) => { const el = document.getElementById(id); if (el) el.value = val; });
+        }
+
+        function setCalibPropDirect(prop, val) {
+            const s = BISERENA_SLOTS[calibSelectedSlot], num = parseFloat(val);
+            if (s && !isNaN(num)) { s[prop] = +num.toFixed(2); applySlotPositionsToDOM(); }
+        }
+
+        function nudgeCalibProp(prop, delta) {
+            const s = BISERENA_SLOTS[calibSelectedSlot];
+            if (s) { s[prop] = +(s[prop] + delta).toFixed(2); applySlotPositionsToDOM(); }
+        }
+
+        function saveCalibrationPermanently() {
+            try { localStorage.setItem(CALIBRATION_STORAGE_KEY, JSON.stringify(BISERENA_SLOTS)); hasUserSavedCalibration = true; showToast('Posisi & ukuran 10 slot tersimpan permanen!'); }
+            catch (_) { showToast('Gagal menyimpan ke memori browser.'); }
+        }
+
+        function resetCalibrationToDefault() {
+            if (!confirm('Kembalikan posisi semua 10 slot ke deteksi otomatis?')) return;
+            localStorage.removeItem(CALIBRATION_STORAGE_KEY);
+            hasUserSavedCalibration = false; hasAutoSnappedSlots = false;
+            BISERENA_SLOTS = JSON.parse(JSON.stringify(DEFAULT_BISERENA_SLOTS_BACKUP));
+            applySlotPositionsToDOM(); snapSlotsToGreenOpenings();
+            showToast('Koordinat dikembalikan ke pengaturan otomatis.');
+        }
+
+        function setupCanvasCalibrationGestures() {
+            const wrapper = document.getElementById('biserena-canvas-wrapper');
+            if (!wrapper || wrapper._calibBound) return;
+            wrapper._calibBound = true;
+            let dragMode = null, startX = 0, startY = 0, origL = 0, origT = 0, origW = 0, origH = 0;
+
+            const start = (cx, cy, target) => {
+                if (!isCalibrationMode) return;
+                const resizeEl = target.closest('[data-calib-resize]'), slotEl = target.closest('.biserena-slot');
+                if (!slotEl && !resizeEl) return;
+                const idx = parseInt((resizeEl || slotEl).getAttribute('data-slot-idx'), 10);
+                if (isNaN(idx)) return;
+                calibSelectedSlot = idx; renderFeedSlotsUI(); syncCalibrationPanelUI();
+                const s = BISERENA_SLOTS[idx];
+                dragMode = resizeEl ? 'resize' : 'move'; startX = cx; startY = cy; origL = s.left; origT = s.top; origW = s.width; origH = s.height;
+            };
+            const move = (cx, cy) => {
+                if (!dragMode || !isCalibrationMode) return;
+                const rect = wrapper.getBoundingClientRect(), s = BISERENA_SLOTS[calibSelectedSlot];
+                if (!rect.width || !rect.height || !s) return;
+                const dx = ((cx - startX) / rect.width) * 100, dy = ((cy - startY) / rect.height) * 100;
+                if (dragMode === 'move') { s.left = +(origL + dx).toFixed(2); s.top = +(origT + dy).toFixed(2); }
+                else { s.width = +Math.max(1.5, origW + dx).toFixed(2); s.height = +Math.max(1.5, origH + dy).toFixed(2); }
+                applySlotPositionsToDOM();
+            };
+            const end = () => { dragMode = null; };
+
+            wrapper.addEventListener('mousedown', e => { if (isCalibrationMode) { start(e.clientX, e.clientY, e.target); if (dragMode) e.preventDefault(); } });
+            window.addEventListener('mousemove', e => move(e.clientX, e.clientY));
+            window.addEventListener('mouseup', end);
+            wrapper.addEventListener('touchstart', e => { if (isCalibrationMode && e.touches.length === 1) start(e.touches[0].clientX, e.touches[0].clientY, e.target); }, { passive: true });
+            wrapper.addEventListener('touchmove', e => { if (dragMode && isCalibrationMode && e.touches.length === 1) { e.preventDefault(); move(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
+            wrapper.addEventListener('touchend', end);
+        }
+
+        /* ============================================================
+           4. UPLOAD, TUKAR POSISI & RENDER 10 SLOT FEED IG
+           ============================================================ */
+        const feedFileInput = document.getElementById('feed-slot-file-input');
+
+        function loadImageMeta(file) {
+            return new Promise(resolve => {
+                const url = URL.createObjectURL(file), img = new Image();
+                img.onload = () => resolve({ file, previewUrl: url, naturalWidth: img.naturalWidth || 1000, naturalHeight: img.naturalHeight || 1000, transform: createDefaultTransform() });
+                img.onerror = () => resolve({ file, previewUrl: url, naturalWidth: 1000, naturalHeight: 1000, transform: createDefaultTransform() });
+                img.src = url;
+            });
+        }
+
+        feedFileInput.addEventListener('change', async e => {
+            const file = e.target.files[0];
+            if (!file || activeSlotIndex === null) return;
+            if (!file.type.startsWith('image/')) { showFeedStatus('error', 'File harus berupa gambar (JPG, PNG, atau WebP).'); feedFileInput.value = ''; return; }
+            if (file.size > 15 * 1024 * 1024) { showFeedStatus('error', 'Ukuran satu foto terlalu besar (maksimal 15MB).'); feedFileInput.value = ''; return; }
+            hideFeedStatus();
+            if (feedSlots[activeSlotIndex]?.previewUrl) URL.revokeObjectURL(feedSlots[activeSlotIndex].previewUrl);
+            feedSlots[activeSlotIndex] = await loadImageMeta(file);
+            feedFileInput.value = ''; swapSourceIndex = null;
+            renderFeedSlotsUI();
+            showToast(`Foto #${activeSlotIndex + 1} terpasang. Ketuk foto untuk atur crop.`);
+        });
+
+        function handleSlotClick(index) {
+            if (isCalibrationMode) { calibSelectedSlot = index; renderFeedSlotsUI(); syncCalibrationPanelUI(); return; }
+            if (swapSourceIndex !== null) {
+                if (swapSourceIndex === index) { swapSourceIndex = null; renderFeedSlotsUI(); showToast('Mode tukar posisi dibatalkan'); return; }
+                [feedSlots[swapSourceIndex], feedSlots[index]] = [feedSlots[index], feedSlots[swapSourceIndex]];
+                swapSourceIndex = null; renderFeedSlotsUI(); showToast('Posisi foto berhasil ditukar'); return;
+            }
+            if (feedSlots[index]) { openPhotoEditor(index); return; }
+            activeSlotIndex = index; feedFileInput.click();
+        }
+
+        function startSwapSlot(e, index) {
+            e.stopPropagation();
+            swapSourceIndex = (swapSourceIndex === index) ? null : index;
+            renderFeedSlotsUI();
+            if (swapSourceIndex !== null) showToast(`Pilih kotak tujuan untuk menukar Foto #${index + 1}`);
+        }
+
+        function clearFeedSlot(e, index) {
+            e.stopPropagation();
+            if (feedSlots[index]?.previewUrl) URL.revokeObjectURL(feedSlots[index].previewUrl);
+            feedSlots[index] = null;
+            if (swapSourceIndex === index) swapSourceIndex = null;
+            renderFeedSlotsUI();
+        }
+
+        function scrollFeedPanel(panelIndex) {
+            const container = document.getElementById('feed-canvas-scroll');
+            if (!container) return;
+            const maxScroll = container.scrollWidth - container.clientWidth;
+            container.scrollTo({ left: panelIndex === 0 ? 0 : (panelIndex === 1 ? maxScroll * 0.5 : maxScroll), behavior: 'smooth' });
+            document.querySelectorAll('.feed-panel-tab').forEach((btn, idx) => {
+                btn.className = idx === panelIndex
+                    ? 'feed-panel-tab flex-1 py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 text-white transition shadow-sm'
+                    : 'feed-panel-tab flex-1 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+            });
+        }
+
+        const getSlotAspect = s => (s.width * biserenaCanvasAspect) / s.height;
+
+        function computeStrictCropMetrics(slotIndex, item, transform) {
+            const s = BISERENA_SLOTS[slotIndex], t = transform || item.transform || createDefaultTransform();
+            const slotAspect = getSlotAspect(s), imgAspect = item.naturalWidth / item.naturalHeight;
+            let baseW = 100, baseH = 100;
+            if (imgAspect > slotAspect) baseW = (imgAspect / slotAspect) * 100;
+            else baseH = (slotAspect / imgAspect) * 100;
+
+            const zoom = Math.max(100, Math.min(250, Number(t.zoom) || 100)), scale = zoom / 100;
+            const maxPanX = Math.max(0, (baseW * scale - 100) / 2), maxPanY = Math.max(0, (baseH * scale - 100) / 2);
+            return {
+                baseW, baseH, zoom, scale, maxPanX, maxPanY,
+                panX: Math.max(-maxPanX, Math.min(maxPanX, Number(t.panX) || 0)),
+                panY: Math.max(-maxPanY, Math.min(maxPanY, Number(t.panY) || 0))
+            };
+        }
+
+        function computeSlotImageStyle(slotIndex, item) {
+            const m = computeStrictCropMetrics(slotIndex, item, item.transform);
+            return `width:${m.baseW.toFixed(3)}%;height:${m.baseH.toFixed(3)}%;left:50%;top:50%;transform-origin:center center;transform:translate(calc(-50% + ${((m.panX * 100) / m.baseW).toFixed(4)}%), calc(-50% + ${((m.panY * 100) / m.baseH).toFixed(4)}%)) scale(${m.scale.toFixed(4)});`;
+        }
+
+        function renderSlotInner(index) {
+            const s = BISERENA_SLOTS[index], item = feedSlots[index];
+            const resizeHandle = isCalibrationMode ? `<div data-calib-resize="1" data-slot-idx="${index}" class="absolute bottom-0 right-0 w-4 h-4 bg-blue-600 border-2 border-white rounded-tl-md cursor-nwse-resize z-30 shadow-md"></div>` : '';
+            const maskStyle = s.maskDataUrl ? `-webkit-mask-image:url('${s.maskDataUrl}');mask-image:url('${s.maskDataUrl}');-webkit-mask-size:100% 100%;mask-size:100% 100%;` : '';
+            if (item) {
+                return `<div style="${maskStyle}" class="w-full h-full relative overflow-hidden bg-neutral-900 pointer-events-none"><img src="${item.previewUrl}" style="${computeSlotImageStyle(index, item)}" class="absolute max-w-none pointer-events-none select-none" alt="Slot ${s.num}"></div>
+                    <div><button type="button" onclick="startSwapSlot(event, ${index})" title="Tukar posisi foto" class="absolute top-1.5 left-1.5 w-5 h-5 rounded-full bg-white/95 hover:bg-neutral-900 hover:text-white text-neutral-800 text-[10px] font-bold flex items-center justify-center shadow-sm z-20">⇄</button>
+                    <button type="button" onclick="clearFeedSlot(event, ${index})" title="Hapus foto" class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-neutral-900/85 hover:bg-red-600 text-white text-[10px] font-bold flex items-center justify-center shadow-sm z-20">✕</button>
+                    <span class="absolute bottom-1.5 left-1.5 bg-neutral-900/85 backdrop-blur-xs text-white text-[9px] font-bold px-1.5 py-0.5 rounded shadow-xs z-20">#${s.num}</span>
+                    <span class="absolute bottom-1.5 right-1.5 bg-white/95 text-neutral-800 text-[8px] font-semibold px-1.5 py-0.5 rounded shadow-xs z-20">Crop</span></div>${resizeHandle}`;
+            }
+            return `<div class="w-full h-full flex flex-col items-center justify-center gap-1 ${isCalibrationMode ? '' : 'bg-white/5 hover:bg-white/20'} transition pointer-events-none">
+                <span class="w-6 h-6 rounded-full ${isCalibrationMode ? 'bg-blue-600 text-white' : 'bg-white/95 text-neutral-900'} flex items-center justify-center text-sm font-bold leading-none shadow-sm">${isCalibrationMode ? '✥' : '+'}</span>
+                <span class="text-[9px] font-bold text-white ${isCalibrationMode ? 'bg-blue-700' : 'bg-black/75'} px-2 py-0.5 rounded-full tracking-wide shadow-xs">#${s.num}</span></div>${resizeHandle}`;
+        }
+
+        function renderFeedSlotsUI() {
+            for (let i = 0; i < TOTAL_FEED_SLOTS; i++) {
+                const el = document.getElementById(`feed-slot-${i}`);
+                if (!el) continue;
+                el.innerHTML = renderSlotInner(i);
+                el.classList.toggle('slot-swap-selected', swapSourceIndex === i);
+                el.classList.toggle('slot-calib-mode', isCalibrationMode);
+                el.classList.toggle('slot-calib-active', isCalibrationMode && calibSelectedSlot === i);
+            }
+        }
+
+        /* ============================================================
+           5. MODAL EDITOR CROP FOTO (GESER 1 JARI & PINCH-TO-ZOOM)
+           ============================================================ */
+        function enforceEditorStrictBounds() {
+            const idx = editorState.slotIndex;
+            if (idx === null || !feedSlots[idx]) return;
+            const m = computeStrictCropMetrics(idx, feedSlots[idx], editorState);
+            editorState.zoom = m.zoom; editorState.panX = m.panX; editorState.panY = m.panY;
+        }
+
+        function openPhotoEditor(index) {
+            const item = feedSlots[index], s = BISERENA_SLOTS[index];
+            if (!item || !s) return;
+            editorState = { slotIndex: index, ...(item.transform || createDefaultTransform()) };
+            enforceEditorStrictBounds();
+            document.getElementById('editor-slot-badge').textContent = `Slot #${s.num}`;
+            document.getElementById('editor-slot-title').textContent = s.title;
+            const stage = document.getElementById('editor-stage'), slotAspect = getSlotAspect(s);
+            let stageW = 225, stageH = Math.round(stageW / slotAspect);
+            if (stageH > 245) { stageH = 245; stageW = Math.round(stageH * slotAspect); }
+            stage.style.width = `${stageW}px`; stage.style.height = `${stageH}px`;
+            document.getElementById('editor-preview-img').src = item.previewUrl;
+            syncEditorControlsUI();
+            document.getElementById('photo-editor-modal').classList.remove('hidden');
+        }
+
+        function closePhotoEditor() { document.getElementById('photo-editor-modal').classList.add('hidden'); editorState.slotIndex = null; }
+
+        function syncEditorControlsUI() {
+            const idx = editorState.slotIndex;
+            if (idx === null || !feedSlots[idx]) return;
+            enforceEditorStrictBounds();
+            const zoomBadge = document.getElementById('editor-zoom-val');
+            if (zoomBadge) zoomBadge.textContent = `${Math.round(editorState.zoom)}%`;
+            const previewImg = document.getElementById('editor-preview-img');
+            previewImg.setAttribute('style', computeSlotImageStyle(idx, { ...feedSlots[idx], transform: { ...editorState } }));
+            previewImg.style.position = 'absolute';
+        }
+
+        function resetEditorTransform() { Object.assign(editorState, createDefaultTransform()); syncEditorControlsUI(); }
+        function replacePhotoFromEditor() { const idx = editorState.slotIndex; closePhotoEditor(); if (idx !== null) { activeSlotIndex = idx; feedFileInput.click(); } }
+
+        function savePhotoEditor() {
+            const idx = editorState.slotIndex;
+            if (idx !== null && feedSlots[idx]) {
+                enforceEditorStrictBounds();
+                feedSlots[idx].transform = { panX: +editorState.panX.toFixed(2), panY: +editorState.panY.toFixed(2), zoom: Math.round(editorState.zoom) };
+                renderFeedSlotsUI(); showToast(`Crop Foto #${idx + 1} disimpan`);
+            }
+            closePhotoEditor();
+        }
+
+        (function setupEditorGestures() {
+            const stage = document.getElementById('editor-stage');
+            if (!stage) return;
+            let mode = null, sx = 0, sy = 0, spx = 0, spy = 0, pinchStartDist = 0, pinchStartZoom = 100, pinchStartMidX = 0, pinchStartMidY = 0;
+            const getTouchDist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+            const getTouchMid = (t1, t2) => ({ x: (t1.clientX + t2.clientX) / 2, y: (t1.clientY + t2.clientY) / 2 });
+
+            const applyConstrainedTransform = (rawPanX, rawPanY, rawZoom) => {
+                if (editorState.slotIndex === null || !feedSlots[editorState.slotIndex]) return;
+                const m = computeStrictCropMetrics(editorState.slotIndex, feedSlots[editorState.slotIndex], { panX: rawPanX, panY: rawPanY, zoom: rawZoom });
+                editorState.zoom = m.zoom; editorState.panX = m.panX; editorState.panY = m.panY;
+                syncEditorControlsUI();
+            };
+
+            stage.addEventListener('mousedown', e => {
+                if (editorState.slotIndex === null) return;
+                e.preventDefault(); enforceEditorStrictBounds();
+                mode = 'drag'; sx = e.clientX; sy = e.clientY; spx = editorState.panX; spy = editorState.panY;
+            });
+            window.addEventListener('mousemove', e => {
+                if (mode !== 'drag' || editorState.slotIndex === null) return;
+                const r = stage.getBoundingClientRect();
+                if (r.width && r.height) applyConstrainedTransform(spx + ((e.clientX - sx) / r.width) * 100, spy + ((e.clientY - sy) / r.height) * 100, editorState.zoom);
+            });
+            window.addEventListener('mouseup', () => { mode = null; });
+            stage.addEventListener('wheel', e => {
+                if (editorState.slotIndex === null) return;
+                e.preventDefault();
+                applyConstrainedTransform(editorState.panX, editorState.panY, editorState.zoom + (e.deltaY < 0 ? 8 : -8));
+            }, { passive: false });
+
+            stage.addEventListener('touchstart', e => {
+                if (editorState.slotIndex === null) return;
+                enforceEditorStrictBounds();
+                if (e.touches.length === 1) { mode = 'drag'; sx = e.touches[0].clientX; sy = e.touches[0].clientY; spx = editorState.panX; spy = editorState.panY; }
+                else if (e.touches.length >= 2) {
+                    mode = 'pinch'; pinchStartDist = Math.max(10, getTouchDist(e.touches[0], e.touches[1])); pinchStartZoom = editorState.zoom;
+                    const mid = getTouchMid(e.touches[0], e.touches[1]); pinchStartMidX = mid.x; pinchStartMidY = mid.y; spx = editorState.panX; spy = editorState.panY;
+                }
+            }, { passive: true });
+
+            stage.addEventListener('touchmove', e => {
+                if (editorState.slotIndex === null || !mode) return;
+                const r = stage.getBoundingClientRect();
+                if (!r.width || !r.height) return;
+                if (e.touches.length >= 2) {
+                    e.preventDefault();
+                    if (mode !== 'pinch') {
+                        mode = 'pinch'; pinchStartDist = Math.max(10, getTouchDist(e.touches[0], e.touches[1])); pinchStartZoom = editorState.zoom;
+                        const mid = getTouchMid(e.touches[0], e.touches[1]); pinchStartMidX = mid.x; pinchStartMidY = mid.y; spx = editorState.panX; spy = editorState.panY; return;
+                    }
+                    const nextZoom = Math.max(100, Math.min(250, pinchStartZoom * (getTouchDist(e.touches[0], e.touches[1]) / pinchStartDist)));
+                    const mid = getTouchMid(e.touches[0], e.touches[1]);
+                    applyConstrainedTransform(spx + ((mid.x - pinchStartMidX) / r.width) * 100, spy + ((mid.y - pinchStartMidY) / r.height) * 100, nextZoom);
+                } else if (e.touches.length === 1 && mode === 'drag') {
+                    e.preventDefault();
+                    applyConstrainedTransform(spx + ((e.touches[0].clientX - sx) / r.width) * 100, spy + ((e.touches[0].clientY - sy) / r.height) * 100, editorState.zoom);
+                }
+            }, { passive: false });
+
+            stage.addEventListener('touchend', e => {
+                if (e.touches.length === 1) { mode = 'drag'; sx = e.touches[0].clientX; sy = e.touches[0].clientY; spx = editorState.panX; spy = editorState.panY; }
+                else if (e.touches.length === 0) mode = null;
+            });
+        })();
+
+        /* ============================================================
+           6. EKSPOR CROP RESOLUSI PENUH & KIRIM PESANAN FEED IG
+           ============================================================ */
+        function describeSlotTransform(s, t) {
+            const parts = [], z = Math.round(t.zoom || 100), px = Math.round(t.panX || 0), py = Math.round(t.panY || 0), dir = [];
+            if (z !== 100) parts.push(`Zoom ${z}%`);
+            if (py < -1) dir.push(`Geser Bawah ${Math.abs(py)}%`);
+            if (py > 1) dir.push(`Geser Atas ${py}%`);
+            if (px < -1) dir.push(`Geser Kanan ${Math.abs(px)}%`);
+            if (px > 1) dir.push(`Geser Kiri ${px}%`);
+            if (dir.length) parts.push(dir.join(', '));
+            return `Slot #${s.num} (${s.num}.webp): ${parts.length ? parts.join(', ') : 'Crop Center 100%'}`;
+        }
+
+        function saveFeedDraft() {
+            try { sessionStorage.setItem('luneva_feed_draft', JSON.stringify({ name: document.getElementById('feed-buyer-name')?.value || '', email: document.getElementById('feed-buyer-email')?.value || '', notes: document.getElementById('feed-buyer-notes')?.value || '' })); } catch (_) {}
+        }
+
+        function restoreFeedDraft() {
+            try {
+                const saved = JSON.parse(sessionStorage.getItem('luneva_feed_draft') || 'null');
+                if (!saved) return;
+                if (document.getElementById('feed-buyer-name')) document.getElementById('feed-buyer-name').value = saved.name || '';
+                if (document.getElementById('feed-buyer-email')) document.getElementById('feed-buyer-email').value = saved.email || '';
+                if (document.getElementById('feed-buyer-notes')) document.getElementById('feed-buyer-notes').value = saved.notes || '';
+            } catch (_) {}
+        }
+
+        function showFeedStatus(type, msg, waUrl = null) {
+            const box = document.getElementById('feed-status-box');
+            if (!box) return;
+            box.className = `mb-4 p-3.5 rounded-2xl border text-xs leading-relaxed ${type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-red-50 border-red-200 text-red-900'}`;
+            box.innerHTML = `<p class="font-semibold">${msg}</p>${waUrl ? `<a href="${waUrl}" target="_blank" class="mt-2 inline-block px-3.5 py-1.5 bg-emerald-600 text-white font-semibold rounded-xl shadow-sm">Buka WhatsApp Sekarang →</a>` : ''}`;
+            box.classList.remove('hidden'); box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        const hideFeedStatus = () => document.getElementById('feed-status-box')?.classList.add('hidden');
+
+        function renderCroppedSlotWebpBase64(slotIndex, item) {
+            return new Promise((resolve, reject) => {
+                const m = computeStrictCropMetrics(slotIndex, item, item.transform);
+                const outW = Math.max(1, Math.round(item.naturalWidth / ((m.baseW / 100) * m.scale)));
+                const outH = Math.max(1, Math.round(item.naturalHeight / ((m.baseH / 100) * m.scale)));
+                const img = new Image();
+                img.onload = () => {
+                    const c = Object.assign(document.createElement('canvas'), { width: outW, height: outH }), ctx = c.getContext('2d');
+                    const boxW = (m.baseW / 100) * outW, boxH = (m.baseH / 100) * outH;
+                    ctx.save();
+                    ctx.translate(outW / 2 + (m.panX / 100) * outW, outH / 2 + (m.panY / 100) * outH);
+                    ctx.scale(m.scale, m.scale);
+                    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+                    ctx.drawImage(img, -boxW / 2, -boxH / 2, boxW, boxH);
+                    ctx.restore();
+                    resolve(c.toDataURL('image/webp').split(',')[1]);
+                };
+                img.onerror = reject; img.src = item.previewUrl;
+            });
+        }
+
+        async function submitFeedOrder() {
+            const buyerName = document.getElementById('feed-buyer-name')?.value.trim();
+            const buyerEmail = document.getElementById('feed-buyer-email')?.value.trim();
+            const buyerNotes = document.getElementById('feed-buyer-notes')?.value.trim() || '-';
+            const filledEntries = feedSlots.map((item, idx) => ({ item, idx, meta: BISERENA_SLOTS[idx] })).filter(e => e.item !== null).sort((a, b) => a.meta.num - b.meta.num);
+
+            if (!buyerName) { showFeedStatus('error', 'Mohon isi Nama Lengkap pemesan terlebih dahulu.'); document.getElementById('feed-buyer-name')?.focus(); return; }
+            if (!buyerEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(buyerEmail)) { showFeedStatus('error', 'Mohon isi alamat Email yang valid untuk pengiriman hasil desain.'); document.getElementById('feed-buyer-email')?.focus(); return; }
+            if (!filledEntries.length) { showFeedStatus('error', 'Silakan masukkan minimal 1 foto terlebih dahulu.'); return; }
+
+            const btn = document.getElementById('feed-submit-btn'), spinner = document.getElementById('feed-submit-spinner'), btnText = document.getElementById('feed-submit-text');
+            btn.disabled = true; spinner.classList.remove('hidden'); btnText.textContent = `Menyiapkan ${filledEntries.length} foto hasil crop...`; hideFeedStatus();
+
+            try {
+                const encodedFiles = await Promise.all(filledEntries.map(async ({ item, idx, meta }) => ({ name: `${meta.num}.webp`, mimeType: 'image/webp', data: await renderCroppedSlotWebpBase64(idx, item) })));
+                const framingLines = filledEntries.map(({ item, meta }) => describeSlotTransform(meta, item.transform || createDefaultTransform()));
+                const fileListNames = filledEntries.map(({ meta }) => `${meta.num}.webp`).join(', ');
+                btnText.textContent = `Mengirim ${encodedFiles.length} file ke email LUNÉVA...`;
+
+                const res = await fetch(GAS_WEB_APP_URL, {
+                    method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        customerName: buyerName, orderNumber: `Email: ${buyerEmail}`, productName: `Biserena Feed IG (${filledEntries.length}/${TOTAL_FEED_SLOTS} Slot)`,
+                        notes: `Email Pemesan: ${buyerEmail}\nCatatan Pembeli: ${buyerNotes}\n\nDaftar Lampiran (${encodedFiles.length} foto hasil crop sesuai nomor slot):\n- ${fileListNames}\n\nRincian Crop Per Slot:\n${framingLines.join('\n')}`,
+                        files: encodedFiles
+                    })
+                });
+                const parsed = JSON.parse(await res.text());
+                if (parsed.status !== 'success') throw new Error(parsed.message || 'Gagal mengirim email dari Google Apps Script.');
+
+                const waMessage = `Halo LUNÉVA, saya mau pesan *Desain Feed IG (Biserena)*:\n\n• *Nama:* ${buyerName}\n• *Email:* ${buyerEmail}\n• *Jumlah Foto:* ${filledEntries.length} dari ${TOTAL_FEED_SLOTS} slot (${fileListNames})\n• *Catatan:* ${buyerNotes}\n\n*Rincian Susunan & Crop:*\n${framingLines.map(l => `- ${l}`).join('\n')}\n\n${encodedFiles.length} file foto hasil crop (${fileListNames}) sudah terkirim ke email LUNÉVA. Mohon info pembayaran & prosesnya ya kak!`;
+                const waUrl = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waMessage)}`;
+                showFeedStatus('success', `Berhasil! ${encodedFiles.length} foto hasil crop (${fileListNames}) terkirim ke email LUNÉVA. Mengalihkan ke WhatsApp...`, waUrl);
+                setTimeout(() => { window.location.href = waUrl; }, 1400);
+            } catch (err) {
+                showFeedStatus('error', `Gagal mengirim foto: ${err.message}`);
+            } finally {
+                btn.disabled = false; spinner.classList.add('hidden'); btnText.textContent = 'Kirim Foto & Pesan via WhatsApp';
+            }
+        }
+
+        /* ============================================================
+           7. NAVIGASI SPA, KATALOG & DETAIL PRODUK
+           ============================================================ */
+        history.replaceState({ view: 'catalog' }, '');
+        const pushOneWayState = layer => { if (!hasPushedSubState) { history.pushState({ layer }, ''); hasPushedSubState = true; } else history.replaceState({ layer }, ''); };
+        const resetToCatalogState = () => { hasPushedSubState = false; history.replaceState({ view: 'catalog' }, ''); };
+
+        function toggleDrawer(modalId, panelId, closedClass, layerName) {
+            const m = document.getElementById(modalId), p = document.getElementById(panelId);
+            if (m.classList.contains('hidden')) {
+                pushOneWayState(layerName); m.classList.remove('hidden');
+                setTimeout(() => { m.classList.remove('bg-black/0'); m.classList.add('bg-black/40', 'backdrop-blur-sm'); p.classList.remove(closedClass); }, 10);
+            } else {
+                closeDrawerDOM(modalId, panelId, closedClass);
+                if (document.getElementById('detail-section').classList.contains('hidden')) resetToCatalogState();
+                else history.replaceState({ layer: 'detail' }, '');
+            }
+        }
+
+        function closeDrawerDOM(modalId, panelId, closedClass) {
+            const m = document.getElementById(modalId), p = document.getElementById(panelId);
+            m.classList.remove('bg-black/40', 'backdrop-blur-sm'); m.classList.add('bg-black/0'); p.classList.add(closedClass);
             setTimeout(() => m.classList.add('hidden'), 300);
         }
 
-        function toggleCart() {
-            const m = document.getElementById('cart-modal'), d = document.getElementById('cart-drawer');
-            if (m.classList.contains('hidden')) { history.pushState({ modal: 'cart' }, ''); m.classList.add('hidden'); setTimeout(() => { m.classList.remove('bg-black/0'); m.classList.add('bg-black/40', 'backdrop-blur-sm'); d.classList.remove('translate-x-full'); }, 10); }
-            else { history.back(); }
-        }
-        function closeCartDOM() {
-            const m = document.getElementById('cart-modal'), d = document.getElementById('cart-drawer');
-            m.classList.remove('bg-black/40', 'backdrop-blur-sm'); m.classList.add('bg-black/0'); d.classList.add('translate-x-full');
-            setTimeout(() => m.classList.add('hidden'), 300);
+        const toggleMenu = () => toggleDrawer('nav-menu', 'nav-sidebar', '-translate-x-full', 'menu');
+        const toggleCart = () => toggleDrawer('cart-modal', 'cart-drawer', 'translate-x-full', 'cart');
+
+        function buildStandardDetailHTML(p) {
+            const buildBox = (featTitle, features, advList, extraHtml = '') => `
+                <p class="text-xs sm:text-sm text-slate-700 mb-6 leading-relaxed font-medium">${p.intro}</p>
+                <div class="mb-6 bg-slate-50/80 p-4 sm:p-5 rounded-2xl border border-slate-100 shadow-sm">
+                    <h4 class="font-serif font-bold text-xs sm:text-sm text-[#B45309] uppercase tracking-wider mb-3">${featTitle}</h4>
+                    <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600">${features.map(([t, d]) => `<li><strong class="text-slate-900">${t}:</strong> ${d}</li>`).join('')}</ul>
+                </div>
+                <div class="${extraHtml ? 'mb-6 ' : ''}bg-amber-50/30 p-4 sm:p-5 rounded-2xl border border-amber-100 shadow-sm">
+                    <h4 class="font-serif font-bold text-xs sm:text-sm text-amber-900 uppercase tracking-wider mb-2.5">Keunggulan & Penawaran Harga</h4>
+                    <ul class="space-y-1.5 text-xs sm:text-sm text-amber-900/80 list-disc list-inside">${advList.map(a => `<li>${a}</li>`).join('')}</ul>
+                </div>${extraHtml}`;
+
+            const specs = {
+                "Wishora": buildBox("Fitur Unggulan dan Kustomisasi", [
+                    ["Pengalaman Interaktif & Mini-Game Seru", "Dilengkapi permainan interaktif yang menghibur sehingga penerima ikut terlibat aktif sebelum membuka kejutan utamanya."],
+                    ["Kartu Pesan Spesial Penuh Kejutan", "Ruang khusus untuk merangkai ucapan ulang tahun, doa tulus, dan surat personal yang dikemas dengan animasi manis."],
+                    ["Bebas Custom Lagu & Pesan", "Suasana membaca kartu semakin berkesan dengan iringan lagu favorit dan rangkaian kata yang sepenuhnya bisa disesuaikan."],
+                    ["Tampilan Aesthetic & Kekinian", "Perpaduan warna lembut dan tata letak modern yang enak dipandang di layar ponsel."],
+                    ["Super Ringan & Anti Lag", "Dioptimalkan agar berjalan mulus di semua jenis smartphone dan browser tanpa tersendat."],
+                    ["Masa Berlaku Aktif Seumur Hidup", "Kartu ucapan ini akan aktif selamanya sebagai kenang-kenangan digital abadi tanpa batas waktu."]
+                ], ["Sangat praktis dibagikan hanya melalui satu tautan via WhatsApp, Instagram, atau Telegram.", "Konsep unik yang menggabungkan kartu ucapan aesthetic dengan hiburan interaktif dalam satu halaman.", "Kualitas tampilan setara web developer profesional dengan harga yang tetap bersahabat."]),
+                "LittleNote.co": buildBox("Fitur Unggulan dan Kustomisasi", [
+                    ["Keamanan Kode PIN Rahasia", "Halaman awal dilengkapi sistem kunci sandi 4 digit interaktif untuk memberikan sensasi kejutan sebelum isi kartu terbuka."],
+                    ["Pemutar Musik Latar Pilihan", "Suasana membaca pesan menjadi semakin syahdu dengan alunan lagu favorit pilihan Anda."],
+                    ["Kartu Ucapan & Surat Spesial", "Ruang khusus untuk merangkai kata-kata penuh makna, apresiasi sifat, hingga surat semangat."],
+                    ["Galeri Foto Kenangan (\"My Favorite You\")", "Wadah pamer momen kebersamaan interaktif yang bisa disentuh untuk memperbesar foto."],
+                    ["Ritual Tiup Lilin Interaktif", "Fitur spesial menyalakan lilin, merangkai doa, hingga meniup lilin dengan efek animasi confetti perayaan yang meriah."],
+                    ["Masa Berlaku Selamanya", "Kartu ucapan ini akan aktif selamanya tanpa batas waktu sebagai arsip digital abadi."],
+                    ["Super Ringan & Responsif", "Dibangun dengan performa skrip ringan dan mulus dibuka lewat smartphone apa pun."]
+                ], ["Desain aesthetic, manis, dan anti-mainstream setara web developer profesional.", "Sangat praktis dibagikan melalui satu tautan saja via WhatsApp, Instagram, atau Telegram.", "Paket super hemat berkualitas tinggi dengan harga yang sangat ramah di kantong."]),
+                "Spidey-Card": buildBox("Fitur Unggulan dan Kustomisasi", [
+                    ["Custom 2 Lagu Pilihan", "Suasana kartu ucapan menjadi lebih hidup dengan pemutar musik ganda yang bisa disesuaikan dengan lagu favorit kalian."],
+                    ["Isi Pesan Spesial Tanpa Batas", "Ruang khusus untuk merangkai kata-kata ucapan, pantun, atau surat semangat yang penuh makna."],
+                    ["Pergerakan Interaktif & Animasi Seru", "Dilengkapi berbagai elemen animasi web-slinging dan sentuhan interaktif yang dinamis serta menghibur."],
+                    ["Masa Berlaku Selamanya", "Kartu ucapan ini akan aktif selamanya tanpa batas waktu sebagai arsip digital abadi."],
+                    ["Super Ringan & Responsif", "Dibangun dengan performa skrip ringan dan mulus dibuka lewat smartphone apa pun."]
+                ], ["Desain aesthetic, penuh aksi, dan anti-mainstream setara web developer profesional.", "Sangat praktis dibagikan melalui satu tautan saja via WhatsApp, Instagram, atau Telegram.", "Paket hemat berkualitas tinggi dengan harga yang sangat ramah di kantong."]),
+                "AstroLuv": `<p class="text-xs sm:text-sm text-slate-700 mb-6 leading-relaxed font-medium">${p.intro}</p>
+                    <div class="mb-6 bg-slate-900 text-white p-4 sm:p-5 rounded-2xl shadow-sm"><h4 class="font-serif font-bold text-xs sm:text-sm text-amber-400 uppercase tracking-wider mb-1">Catatan Live Preview</h4><p class="text-xs sm:text-sm text-slate-300">Mau langsung cek contoh jadinya? Masukkan kode PIN <span class="font-bold text-white bg-slate-800 px-2 py-0.5 rounded border border-slate-700">000000</span> saat membuka halaman live preview di bawah.</p></div>
+                    <div class="mb-6 bg-slate-50/80 p-4 sm:p-5 rounded-2xl border border-slate-100 shadow-sm"><h4 class="font-serif font-bold text-xs sm:text-sm text-[#B45309] uppercase tracking-wider mb-3">Fitur Unggulan dan Kustomisasi</h4><ul class="space-y-2.5 text-xs sm:text-sm text-slate-600"><li><strong class="text-slate-900">Bebas Custom Lagu & Playlist:</strong> Suasana halaman menjadi semakin syahdu dengan pemutar musik interaktif ala audio modern.</li><li><strong class="text-slate-900">Masa Berlaku Selamanya:</strong> Kartu ucapan ini akan aktif selamanya tanpa batas waktu sebagai arsip digital abadi.</li><li><strong class="text-slate-900">Galeri Polaroid & Surat Galaksi:</strong> Wadah pamer foto kenangan ala polaroid lengkap dengan surat cinta digital di antara bintang.</li><li><strong class="text-slate-900">Fitur Interaktif Penuh Kejutan:</strong> Dilengkapi animasi buka kado, sistem tata surya interaktif, hingga Wishes From The Stars.</li><li><strong class="text-slate-900">Super Ringan & Responsif:</strong> Dibangun dengan performa skrip ringan dan mulus dibuka lewat smartphone apa pun.</li></ul></div>
+                    <div class="mb-6 bg-amber-50/30 p-4 sm:p-5 rounded-2xl border border-amber-100 shadow-sm"><h4 class="font-serif font-bold text-xs sm:text-sm text-amber-900 uppercase tracking-wider mb-2.5">Keunggulan & Penawaran Harga</h4><ul class="space-y-1.5 text-xs sm:text-sm text-amber-900/80 list-disc list-inside"><li>Desain aesthetic, kekinian, dan anti-mainstream setara web developer profesional.</li><li>Sangat praktis dibagikan melalui satu tautan saja via WhatsApp, Instagram, atau Telegram.</li><li>Paket hemat berkualitas tinggi dengan harga yang sangat ramah di kantong anak muda.</li></ul></div>
+                    <div class="space-y-4"><div><label class="block text-xs font-semibold text-slate-800 mb-2 uppercase tracking-wider">Custom Nama Penerima</label><input type="text" id="recipient-input" placeholder="Contoh: Nama Penerima" oninput="updateAstroLink('${p.previewUrl}')" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-[#B45309] transition"></div><div><label class="block text-xs font-semibold text-slate-800 mb-2 uppercase tracking-wider">Custom Nama Pengirim</label><input type="text" id="sender-input" placeholder="Contoh: Nama Pengirim" oninput="updateAstroLink('${p.previewUrl}')" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-[#B45309] transition"></div></div>`,
+                "Lunar Vellum": buildBox("Fitur Unggulan dan Kustomisasi", [
+                    ["Pemutar Kaset Pita Audio (Pesan Suara)", "Fitur voice note interaktif dengan visual kaset pita retro untuk menyampaikan suara hati secara langsung."],
+                    ["Kolase Foto Bentuk Hati & Polaroid", "Wadah pamer memori kebersamaan dengan desain kolase foto romantis dan gaya polaroid klasik."],
+                    ["Bebas Custom Lagu & Musik", "Suasana halaman menjadi semakin syahdu dengan pemutar musik latar pilihan terbaik kalian."],
+                    ["Surat Cinta & Arsip Cerita", "Halaman khusus untuk merangkai kata-kata manis dan perjalanan hubungan yang penuh makna."],
+                    ["Masa Berlaku Selamanya", "Kartu ucapan ini akan aktif selamanya tanpa batas waktu sebagai arsip digital abadi."],
+                    ["Super Ringan & Responsif", "Dibangun dengan performa skrip ringan dan mulus dibuka lewat smartphone apa pun."]
+                ], ["Desain aesthetic, kekinian, dan anti-mainstream setara web developer profesional.", "Sangat praktis dibagikan melalui satu tautan saja via WhatsApp, Instagram, atau Telegram.", "Paket hemat berkualitas tinggi dengan harga yang sangat ramah di kantong anak muda."]),
+                "Baswara Vows": buildBox("Fitur dan Kustomisasi Tanpa Batas", [
+                    ["Kustom Nama Tamu Tanpa Batas", "Buat dan masukkan nama tamu undangan sebanyak apa pun tanpa batasan, memberikan kesan eksklusif dan personal."],
+                    ["Bebas Ganti Lagu Apa Saja", "Suasana undangan semakin syahdu dengan pilihan musik latar atau lagu favorit sesuai selera."],
+                    ["Ganti Foto & Konten Sepuasnya", "Bebas mengunggah, memperbarui, atau mengganti galeri foto dan video pre-wedding kapan pun."],
+                    ["Masa Berlaku Selamanya", "Website undangan aktif selamanya menjadi arsip digital abadi untuk mengenang momen bahagia."],
+                    ["RSVP & Buku Tamu Real-Time", "Rekap konfirmasi kehadiran dan doa kerabat tersimpan rapi secara otomatis."],
+                    ["Hitung Mundur & Google Calendar", "Membantu tamu mengingat hari spesial dan langsung tersinkronisasi ke kalender."],
+                    ["Navigasi Google Maps", "Membantu tamu menuju lokasi acara dengan akurat tanpa takut tersesat."],
+                    ["Amplop Digital", "Memudahkan pengiriman kado secara cashless dengan fitur salin nomor rekening instan."]
+                ], ["Desain mewah, berkelas, dan profesional setara vendor undangan premium.", "Sangat praktis dibagikan tanpa batas melalui WhatsApp, Instagram, atau Telegram.", "Paket lengkap berkualitas tinggi dengan kebebasan penuh tanpa batasan repot."],
+                `<div><label class="block text-xs font-semibold text-slate-800 mb-2 uppercase tracking-wider">Custom Nama Tamu Undangan</label><input type="text" id="guest-name-input" placeholder="Contoh: LUNÉVA" oninput="updatePreviewLink('${p.previewUrl}')" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-[#B45309] transition"></div>`)
+            };
+            return specs[p.name] || '';
         }
 
         function openDetailDOM(id) {
             const p = products.find(prod => prod.id === id);
-            const cSec = document.getElementById('catalog-section'), dSec = document.getElementById('detail-section'), dCont = document.getElementById('detail-content');
-            
-            let extra = '';
-            if (p.name === "LittleNote.co") {
-                extra = `
-                    <p class="text-xs sm:text-sm text-slate-700 mb-6 leading-relaxed font-medium">${p.intro}</p>
-                    <div class="mb-6 bg-slate-50/80 p-4 sm:p-5 rounded-2xl border border-slate-100 shadow-sm">
-                        <h4 class="font-serif font-bold text-xs sm:text-sm text-[#B45309] uppercase tracking-wider mb-3">Fitur Unggulan dan Kustomisasi</h4>
-                        <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600">
-                            <li><strong class="text-slate-900">Keamanan Kode PIN Rahasia:</strong> Halaman awal dilengkapi sistem kunci sandi 4 digit interaktif untuk memberikan sensasi kejutan sebelum isi kartu terbuka.</li>
-                            <li><strong class="text-slate-900">Pemutar Musik Latar Pilihan:</strong> Suasana membaca pesan menjadi semakin syahdu dengan alunan lagu favorit pilihan Anda.</li>
-                            <li><strong class="text-slate-900">Kartu Ucapan & Surat Spesial:</strong> Ruang khusus untuk merangkai kata-kata penuh makna, apresiasi sifat, hingga surat semangat.</li>
-                            <li><strong class="text-slate-900">Galeri Foto Kenangan ("My Favorite You"):</strong> Wadah pamer momen kebersamaan interaktif yang bisa disentuh untuk memperbesar foto.</li>
-                            <li><strong class="text-slate-900">Ritual Tiup Lilin Interaktif:</strong> Fitur spesial menyalakan lilin, merangkai doa, hingga meniup lilin dengan efek animasi confetti perayaan yang meriah.</li>
-                            <li><strong class="text-slate-900">Masa Berlaku Selamanya:</strong> Kartu ucapan ini akan aktif selamanya tanpa batas waktu sebagai arsip digital abadi.</li>
-                            <li><strong class="text-slate-900">Super Ringan & Responsif:</strong> Dibangun dengan performa skrip ringan dan mulus dibuka lewat smartphone apa pun.</li>
-                        </ul>
-                    </div>
-                    <div class="mb-6 bg-amber-50/30 p-4 sm:p-5 rounded-2xl border border-amber-100 shadow-sm">
-                        <h4 class="font-serif font-bold text-xs sm:text-sm text-amber-900 uppercase tracking-wider mb-2.5">Keunggulan & Penawaran Harga</h4>
-                        <ul class="space-y-1.5 text-xs sm:text-sm text-amber-900/80 list-disc list-inside">
-                            <li>Desain aesthetic, manis, dan anti-mainstream setara web developer profesional.</li>
-                            <li>Sangat praktis dibagikan melalui satu tautan saja via WhatsApp, Instagram, atau Telegram.</li>
-                            <li>Paket super hemat berkualitas tinggi dengan harga yang sangat ramah di kantong.</li>
-                        </ul>
-                    </div>
-                `;
-            } else if (p.name === "Spidey-Card") {
-                extra = `
-                    <p class="text-xs sm:text-sm text-slate-700 mb-6 leading-relaxed font-medium">${p.intro}</p>
-                    <div class="mb-6 bg-slate-50/80 p-4 sm:p-5 rounded-2xl border border-slate-100 shadow-sm">
-                        <h4 class="font-serif font-bold text-xs sm:text-sm text-[#B45309] uppercase tracking-wider mb-3">Fitur Unggulan dan Kustomisasi</h4>
-                        <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600">
-                            <li><strong class="text-slate-900">Custom 2 Lagu Pilihan:</strong> Suasana kartu ucapan menjadi lebih hidup dengan pemutar musik ganda yang bisa disesuaikan dengan lagu favorit kalian.</li>
-                            <li><strong class="text-slate-900">Isi Pesan Spesial Tanpa Batas:</strong> Ruang khusus untuk merangkai kata-kata ucapan, pantun, atau surat semangat yang penuh makna.</li>
-                            <li><strong class="text-slate-900">Pergerakan Interaktif & Animasi Seru:</strong> Dilengkapi berbagai elemen animasi web-slinging dan sentuhan interaktif yang dinamis serta menghibur.</li>
-                            <li><strong class="text-slate-900">Masa Berlaku Selamanya:</strong> Kartu ucapan ini akan aktif selamanya tanpa batas waktu sebagai arsip digital abadi.</li>
-                            <li><strong class="text-slate-900">Super Ringan & Responsif:</strong> Dibangun dengan performa skrip ringan dan mulus dibuka lewat smartphone apa pun.</li>
-                        </ul>
-                    </div>
-                    <div class="mb-6 bg-amber-50/30 p-4 sm:p-5 rounded-2xl border border-amber-100 shadow-sm">
-                        <h4 class="font-serif font-bold text-xs sm:text-sm text-amber-900 uppercase tracking-wider mb-2.5">Keunggulan & Penawaran Harga</h4>
-                        <ul class="space-y-1.5 text-xs sm:text-sm text-amber-900/80 list-disc list-inside">
-                            <li>Desain aesthetic, penuh aksi, dan anti-mainstream setara web developer profesional.</li>
-                            <li>Sangat praktis dibagikan melalui satu tautan saja via WhatsApp, Instagram, atau Telegram.</li>
-                            <li>Paket hemat berkualitas tinggi dengan harga yang sangat ramah di kantong.</li>
-                        </ul>
-                    </div>
-                `;
-            } else if (p.name === "AstroLuv") {
-                extra = `
-                    <p class="text-xs sm:text-sm text-slate-700 mb-6 leading-relaxed font-medium">${p.intro}</p>
-                    
-                    <div class="mb-6 bg-slate-900 text-white p-4 sm:p-5 rounded-2xl shadow-sm">
-                        <h4 class="font-serif font-bold text-xs sm:text-sm text-amber-400 uppercase tracking-wider mb-1">Catatan Live Preview</h4>
-                        <p class="text-xs sm:text-sm text-slate-300">Mau langsung cek contoh jadinya? Masukkan kode PIN <span class="font-bold text-white bg-slate-800 px-2 py-0.5 rounded border border-slate-700">000000</span> saat membuka halaman live preview di bawah.</p>
+            const cSec = document.getElementById('catalog-section'), dSec = document.getElementById('detail-section');
+            const dCont = document.getElementById('detail-content'), stickyBar = document.getElementById('detail-sticky-bar');
+            const stickyInner = document.getElementById('detail-sticky-inner'), footer = document.getElementById('main-footer');
+
+            if (p.category === 'feed') {
+                const slotsHtml = BISERENA_SLOTS.map(s => `<div onclick="handleSlotClick(${s.id})" id="feed-slot-${s.id}" data-slot-idx="${s.id}" style="left:${s.left}%; top:${s.top}%; width:${s.width}%; height:${s.height}%; transform:rotate(${s.rotate}deg); z-index:${s.zIndex};" class="biserena-slot absolute overflow-hidden cursor-pointer"></div>`).join('');
+                const calibFieldsHtml = [['left', 'Posisi Kiri (%)'], ['top', 'Posisi Atas (%)'], ['width', 'Lebar (%)'], ['height', 'Tinggi (%)']].map(([k, lbl]) =>
+                    `<div class="bg-white p-2 rounded-xl border border-blue-100"><label class="block text-[10px] font-bold text-slate-500 mb-1">${lbl}</label><input type="number" step="0.05" id="calib-input-${k}" oninput="setCalibPropDirect('${k}', this.value)" class="w-full text-xs font-bold text-slate-900 focus:outline-none"><div class="flex gap-1 mt-1"><button type="button" onclick="nudgeCalibProp('${k}', -0.1)" class="flex-1 py-0.5 bg-slate-100 rounded text-[10px] font-bold">-0.1</button><button type="button" onclick="nudgeCalibProp('${k}', 0.1)" class="flex-1 py-0.5 bg-slate-100 rounded text-[10px] font-bold">+0.1</button></div></div>`).join('');
+
+                dCont.innerHTML = `
+                    <span onclick="handleSecretCalibrationTap()" class="text-[10px] uppercase tracking-widest text-[#B45309] font-bold block mb-1 select-none cursor-pointer">Desain Feed IG • ${TOTAL_FEED_SLOTS} Slot Panorama</span>
+                    <h2 class="font-serif font-bold text-2xl sm:text-3xl text-slate-900 mb-1">${p.name}</h2>
+                    <p class="font-bold text-[#B45309] text-base sm:text-lg mb-3">Rp ${p.price.toLocaleString('id-ID')}</p>
+                    <p class="text-xs sm:text-sm text-slate-600 mb-4 leading-relaxed">${p.intro}</p>
+
+                    <div id="calibration-panel" class="${isCalibrationMode ? '' : 'hidden'} mb-4 p-3.5 bg-blue-50/95 border border-blue-200 rounded-2xl text-xs space-y-3 shadow-sm">
+                        <div class="flex items-center justify-between gap-2">
+                            <div><span class="font-bold text-blue-950 block">Atur Posisi, Ukuran & Kemiringan Slot</span><span class="text-[10px] text-blue-700">Seret kotak biru di kanvas atau ketik angka langsung</span></div>
+                            <button type="button" onclick="toggleCalibrationMode()" class="w-7 h-7 rounded-full bg-white text-blue-900 font-bold text-xs border border-blue-200">✕</button>
+                        </div>
+                        <select id="calib-slot-select" onchange="selectCalibSlot(this.value)" class="w-full px-3 py-2 bg-white border border-blue-200 rounded-xl text-xs font-semibold text-slate-800">${BISERENA_SLOTS.map(s => `<option value="${s.id}">Slot #${s.num} — ${s.title}</option>`).join('')}</select>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${calibFieldsHtml}</div>
+                        <div class="bg-white p-2.5 rounded-xl border border-blue-100">
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-[10px] font-bold text-slate-600">Kemiringan / Rotasi (°)</label>
+                                <div class="flex items-center gap-1"><button type="button" onclick="nudgeCalibProp('rotate', -0.1)" class="px-2 py-0.5 bg-slate-100 rounded text-[10px] font-bold">-0.1°</button><input type="number" step="0.1" id="calib-input-rotate" oninput="setCalibPropDirect('rotate', this.value)" class="w-14 text-center text-xs font-bold text-blue-700 bg-blue-50 rounded py-0.5"><button type="button" onclick="nudgeCalibProp('rotate', 0.1)" class="px-2 py-0.5 bg-slate-100 rounded text-[10px] font-bold">+0.1°</button></div>
+                            </div>
+                            <input type="range" id="calib-slider-rotate" min="-45" max="45" step="0.1" value="0" oninput="setCalibPropDirect('rotate', this.value)" class="w-full accent-blue-600 cursor-pointer">
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+                            <button type="button" onclick="saveCalibrationPermanently()" class="py-2 px-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-[11px] shadow-xs transition">💾 Simpan Permanen</button>
+                            <button type="button" onclick="resetCalibrationToDefault()" class="py-2 px-2 bg-white hover:bg-red-50 text-red-600 border border-red-200 font-semibold rounded-xl text-[11px] transition">↺ Reset Otomatis</button>
+                        </div>
                     </div>
 
-                    <div class="mb-6 bg-slate-50/80 p-4 sm:p-5 rounded-2xl border border-slate-100 shadow-sm">
-                        <h4 class="font-serif font-bold text-xs sm:text-sm text-[#B45309] uppercase tracking-wider mb-3">Fitur Unggulan dan Kustomisasi</h4>
-                        <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600">
-                            <li><strong class="text-slate-900">Bebas Custom Lagu & Playlist:</strong> Suasana halaman menjadi semakin syahdu dengan pemutar musik interaktif ala audio modern.</li>
-                            <li><strong class="text-slate-900">Masa Berlaku Selamanya:</strong> Kartu ucapan ini akan aktif selamanya tanpa batas waktu sebagai arsip digital abadi.</li>
-                            <li><strong class="text-slate-900">Galeri Polaroid & Surat Galaksi:</strong> Wadah pamer foto kenangan ala polaroid lengkap dengan surat cinta digital di antara bintang.</li>
-                            <li><strong class="text-slate-900">Fitur Interaktif Penuh Kejutan:</strong> Dilengkapi animasi buka kado, sistem tata surya interaktif, hingga Wishes From The Stars.</li>
-                            <li><strong class="text-slate-900">Super Ringan & Responsif:</strong> Dibangun dengan performa skrip ringan dan mulus dibuka lewat smartphone apa pun.</li>
-                        </ul>
+                    <div class="flex items-center gap-1.5 mb-2.5 bg-slate-50 p-1 rounded-xl border border-slate-100">
+                        <button type="button" onclick="scrollFeedPanel(0)" class="feed-panel-tab flex-1 py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 text-white transition shadow-sm">Feed 1 (Kiri)</button>
+                        <button type="button" onclick="scrollFeedPanel(1)" class="feed-panel-tab flex-1 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Feed 2 (Tengah)</button>
+                        <button type="button" onclick="scrollFeedPanel(2)" class="feed-panel-tab flex-1 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Feed 3 (Kanan)</button>
                     </div>
-                    <div class="mb-6 bg-amber-50/30 p-4 sm:p-5 rounded-2xl border border-amber-100 shadow-sm">
-                        <h4 class="font-serif font-bold text-xs sm:text-sm text-amber-900 uppercase tracking-wider mb-2.5">Keunggulan & Penawaran Harga</h4>
-                        <ul class="space-y-1.5 text-xs sm:text-sm text-amber-900/80 list-disc list-inside">
-                            <li>Desain aesthetic, kekinian, dan anti-mainstream setara web developer profesional.</li>
-                            <li>Sangat praktis dibagikan melalui satu tautan saja via WhatsApp, Instagram, atau Telegram.</li>
-                            <li>Paket hemat berkualitas tinggi dengan harga yang sangat ramah di kantong anak muda.</li>
-                        </ul>
-                    </div>
-                    <div class="mb-6 space-y-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-800 mb-2 uppercase tracking-wider">Custom Nama Penerima</label>
-                            <input type="text" id="recipient-input" placeholder="Contoh: Nama Penerima" oninput="updateAstroLink('${p.previewUrl}')" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-[#B45309] transition">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-800 mb-2 uppercase tracking-wider">Custom Nama Pengirim</label>
-                            <input type="text" id="sender-input" placeholder="Contoh: Nama Pengirim" oninput="updateAstroLink('${p.previewUrl}')" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-[#B45309] transition">
+
+                    <div id="feed-canvas-scroll" class="relative rounded-2xl border border-slate-200/80 overflow-x-auto no-scrollbar shadow-inner mb-2 bg-neutral-100">
+                        <div id="biserena-canvas-wrapper" style="aspect-ratio: ${biserenaCanvasAspect};" class="relative w-[900px] sm:w-[1020px] select-none overflow-hidden">
+                            <img src="biserena.webp" alt="Template Biserena Feed IG" class="absolute inset-0 w-full h-full object-fill pointer-events-none z-0">
+                            ${slotsHtml}
+                            <img id="biserena-cutout-overlay" src="" alt="" class="hidden absolute inset-0 w-full h-full object-fill pointer-events-none z-10">
+                            <div class="opacity-35 transition-opacity duration-300 pointer-events-none absolute inset-0 z-30 flex">
+                                <div class="w-1/3 h-full border-r-2 border-dashed border-white/90 relative"><span class="absolute top-2 left-2 bg-black/55 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">Grid 1 (Kiri)</span></div>
+                                <div class="w-1/3 h-full border-r-2 border-dashed border-white/90 relative"><span class="absolute top-2 left-2 bg-black/55 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">Grid 2 (Tengah)</span></div>
+                                <div class="w-1/3 h-full relative"><span class="absolute top-2 left-2 bg-black/55 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">Grid 3 (Kanan)</span></div>
+                            </div>
                         </div>
                     </div>
-                `;
-            } else if (p.name === "Lunar Vellum") {
-                extra = `
-                    <p class="text-xs sm:text-sm text-slate-700 mb-6 leading-relaxed font-medium">${p.intro}</p>
-                    <div class="mb-6 bg-slate-50/80 p-4 sm:p-5 rounded-2xl border border-slate-100 shadow-sm">
-                        <h4 class="font-serif font-bold text-xs sm:text-sm text-[#B45309] uppercase tracking-wider mb-3">Fitur Unggulan dan Kustomisasi</h4>
-                        <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600">
-                            <li><strong class="text-slate-900">Pemutar Kaset Pita Audio (Pesan Suara):</strong> Fitur voice note interaktif dengan visual kaset pita retro untuk menyampaikan suara hati secara langsung.</li>
-                            <li><strong class="text-slate-900">Kolase Foto Bentuk Hati & Polaroid:</strong> Wadah pamer memori kebersamaan dengan desain kolase foto romantis dan gaya polaroid klasik.</li>
-                            <li><strong class="text-slate-900">Bebas Custom Lagu & Musik:</strong> Suasana halaman menjadi semakin syahdu dengan pemutar musik latar pilihan terbaik kalian.</li>
-                            <li><strong class="text-slate-900">Surat Cinta & Arsip Cerita:</strong> Halaman khusus untuk merangkai kata-kata manis dan perjalanan hubungan yang penuh makna.</li>
-                            <li><strong class="text-slate-900">Masa Berlaku Selamanya:</strong> Kartu ucapan ini akan aktif selamanya tanpa batas waktu sebagai arsip digital abadi.</li>
-                            <li><strong class="text-slate-900">Super Ringan & Responsif:</strong> Dibangun dengan performa skrip ringan dan mulus dibuka lewat smartphone apa pun.</li>
-                        </ul>
-                    </div>
-                    <div class="mb-6 bg-amber-50/30 p-4 sm:p-5 rounded-2xl border border-amber-100 shadow-sm">
-                        <h4 class="font-serif font-bold text-xs sm:text-sm text-amber-900 uppercase tracking-wider mb-2.5">Keunggulan & Penawaran Harga</h4>
-                        <ul class="space-y-1.5 text-xs sm:text-sm text-amber-900/80 list-disc list-inside">
-                            <li>Desain aesthetic, kekinian, dan anti-mainstream setara web developer profesional.</li>
-                            <li>Sangat praktis dibagikan melalui satu tautan saja via WhatsApp, Instagram, atau Telegram.</li>
-                            <li>Paket hemat berkualitas tinggi dengan harga yang sangat ramah di kantong anak muda.</li>
-                        </ul>
-                    </div>
-                `;
-            } else if (p.name === "Baswara Vows") {
-                extra = `
-                    <p class="text-xs sm:text-sm text-slate-700 mb-6 leading-relaxed font-medium">${p.intro}</p>
-                    <div class="mb-6 bg-slate-50/80 p-4 sm:p-5 rounded-2xl border border-slate-100 shadow-sm">
-                        <h4 class="font-serif font-bold text-xs sm:text-sm text-[#B45309] uppercase tracking-wider mb-3">Fitur dan Kustomisasi Tanpa Batas</h4>
-                        <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600">
-                            <li><strong class="text-slate-900">Kustom Nama Tamu Tanpa Batas:</strong> Buat dan masukkan nama tamu undangan sebanyak apa pun tanpa batasan, memberikan kesan eksklusif dan personal.</li>
-                            <li><strong class="text-slate-900">Bebas Ganti Lagu Apa Saja:</strong> Suasana undangan semakin syahdu dengan pilihan musik latar atau lagu favorit sesuai selera.</li>
-                            <li><strong class="text-slate-900">Ganti Foto & Konten Sepuasnya:</strong> Bebas mengunggah, memperbarui, atau mengganti galeri foto dan video pre-wedding kapan pun.</li>
-                            <li><strong class="text-slate-900">Masa Berlaku Selamanya:</strong> Website undangan aktif selamanya menjadi arsip digital abadi untuk mengenang momen bahagia.</li>
-                            <li><strong class="text-slate-900">RSVP & Buku Tamu Real-Time:</strong> Rekap konfirmasi kehadiran dan doa kerabat tersimpan rapi secara otomatis.</li>
-                            <li><strong class="text-slate-900">Hitung Mundur & Google Calendar:</strong> Membantu tamu mengingat hari spesial dan langsung tersinkronisasi ke kalender.</li>
-                            <li><strong class="text-slate-900">Navigasi Google Maps:</strong> Membantu tamu menuju lokasi acara dengan akurat tanpa takut tersesat.</li>
-                            <li><strong class="text-slate-900">Amplop Digital:</strong> Memudahkan pengiriman kado secara cashless dengan fitur salin nomor rekening instan.</li>
-                        </ul>
-                    </div>
-                    <div class="mb-6 bg-amber-50/30 p-4 sm:p-5 rounded-2xl border border-amber-100 shadow-sm">
-                        <h4 class="font-serif font-bold text-xs sm:text-sm text-amber-900 uppercase tracking-wider mb-2.5">Keunggulan & Penawaran Harga</h4>
-                        <ul class="space-y-1.5 text-xs sm:text-sm text-amber-900/80 list-disc list-inside">
-                            <li>Desain mewah, berkelas, dan profesional setara vendor undangan premium.</li>
-                            <li>Sangat praktis dibagikan tanpa batas melalui WhatsApp, Instagram, atau Telegram.</li>
-                            <li>Paket lengkap berkualitas tinggi dengan kebebasan penuh tanpa batasan repot.</li>
-                        </ul>
-                    </div>
-                    <div class="mb-6">
-                        <label class="block text-xs font-semibold text-slate-800 mb-2 uppercase tracking-wider">Custom Nama Tamu Undangan</label>
-                        <input type="text" id="guest-name-input" placeholder="Contoh: LUNÉVA" oninput="updatePreviewLink('${p.previewUrl}')" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-[#B45309] transition">
-                    </div>
-                `;
+                    <p class="text-[11px] text-center text-slate-500 mb-5">Ketuk <strong>+</strong> untuk unggah • Ketuk foto terpasang untuk <strong>Crop (Geser & Zoom)</strong> • Ketuk <strong>⇄</strong> untuk tukar slot</p>
+                    <div id="feed-status-box" class="hidden"></div>
+                    <div class="bg-slate-50/90 p-4 sm:p-5 rounded-2xl border border-slate-100 space-y-3.5">
+                        <h4 class="font-serif font-bold text-xs sm:text-sm text-[#B45309] uppercase tracking-wider">Data Pemesan</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div><label class="block text-[11px] font-semibold text-slate-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label><input type="text" id="feed-buyer-name" oninput="saveFeedDraft()" placeholder="Contoh: Nadya Putri" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-[#B45309]"></div>
+                            <div><label class="block text-[11px] font-semibold text-slate-700 mb-1">Email <span class="text-red-500">*</span></label><input type="email" id="feed-buyer-email" oninput="saveFeedDraft()" placeholder="Contoh: nadya@email.com" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-[#B45309]"></div>
+                        </div>
+                        <div><label class="block text-[11px] font-semibold text-slate-700 mb-1">Catatan Tambahan (Opsional)</label><input type="text" id="feed-buyer-notes" oninput="saveFeedDraft()" placeholder="Misal: Tolong sesuaikan tone warna foto agar senada" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-[#B45309]"></div>
+                    </div>`;
+
+                stickyInner.innerHTML = `<button type="button" id="feed-submit-btn" onclick="submitFeedOrder()" class="w-full py-3.5 px-5 bg-[#B45309] hover:bg-slate-900 disabled:bg-slate-400 text-white text-xs sm:text-sm font-semibold rounded-2xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"><svg id="feed-submit-spinner" class="hidden w-4 h-4 animate-spin-fast text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg><span id="feed-submit-text">Kirim Foto & Pesan via WhatsApp</span></button>`;
+                renderFeedSlotsUI(); restoreFeedDraft(); snapSlotsToGreenOpenings(); setupCanvasCalibrationGestures();
+                if (isCalibrationMode) syncCalibrationPanelUI();
+            } else {
+                dCont.innerHTML = `<img src="${p.cover}" alt="${p.name}" onerror="this.outerHTML='<div class=\\'aspect-[3/4] bg-slate-100 rounded-2xl mb-6 flex items-center justify-center text-xs text-slate-400 font-serif italic\\'>Preview: ${p.name}</div>'" class="w-full aspect-[3/4] object-cover rounded-2xl mb-6 shadow-sm"><span class="text-[10px] uppercase tracking-widest text-[#B45309] font-bold block mb-1">${p.category === 'wedding' ? 'Undangan Pernikahan' : 'Kartu Ucapan Digital'}</span><h2 class="font-serif font-bold text-2xl sm:text-3xl text-slate-900 mb-1">${p.name}</h2><p class="font-bold text-[#B45309] text-base sm:text-lg mb-4">Rp ${p.price.toLocaleString('id-ID')}</p>${buildStandardDetailHTML(p)}`;
+                stickyInner.innerHTML = `<div class="flex gap-2.5"><a id="preview-link-btn" href="${p.previewUrl}" target="_blank" class="flex-1 py-3 px-3 bg-white border border-slate-300 text-center text-xs sm:text-sm font-semibold rounded-2xl hover:bg-slate-50 transition text-slate-800 flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.98]">Live Preview</a><a href="${p.orderUrl}" target="_blank" class="flex-[1.35] py-3 px-4 bg-[#B45309] text-white text-center text-xs sm:text-sm font-semibold rounded-2xl hover:bg-slate-900 transition shadow-md flex items-center justify-center gap-1.5 active:scale-[0.98]">Pesan via WhatsApp</a></div>`;
             }
 
-            const imageCoverHtml = p.cover ? `<img src="${p.cover}" class="w-full aspect-[3/4] object-cover rounded-2xl mb-6 shadow-sm">` : `<div class="aspect-[3/4] bg-slate-100 rounded-2xl mb-6 flex items-center justify-center text-xs text-slate-400 font-serif italic">Preview: ${p.name}</div>`;
-
-            dCont.innerHTML = `
-                ${imageCoverHtml}
-                <span class="text-[10px] uppercase tracking-widest text-[#B45309] font-bold block mb-1">${p.category === 'wedding' ? 'Undangan Pernikahan' : 'Kartu Ucapan Digital'}</span>
-                <h2 class="font-serif font-bold text-2xl sm:text-3xl text-slate-900 mb-1">${p.name}</h2>
-                <p class="font-bold text-[#B45309] text-base sm:text-lg mb-4">Rp ${p.price.toLocaleString('id-ID')}</p>
-                ${extra}
-                <div class="flex flex-col sm:flex-row gap-3">
-                    <a id="preview-link-btn" href="${p.previewUrl}" target="_blank" class="flex-1 py-3.5 border border-slate-200 text-center text-xs sm:text-sm font-semibold rounded-2xl hover:bg-slate-50 transition text-slate-800 flex items-center justify-center gap-2 shadow-sm">Live Preview</a>
-                    <a href="${p.orderUrl}" target="_blank" class="flex-1 py-3.5 bg-[#B45309] text-white text-center text-xs sm:text-sm font-semibold rounded-2xl hover:bg-slate-900 transition shadow-md flex items-center justify-center gap-2">Pesan via Katalog WhatsApp</a>
-                </div>
-            `;
-
-            cSec.classList.add('opacity-0');
-            setTimeout(() => { cSec.classList.add('hidden'); dSec.classList.remove('hidden'); dSec.classList.remove('opacity-0', 'translate-y-3'); dSec.classList.add('opacity-100', 'translate-y-0'); }, 200);
+            cSec.classList.add('opacity-0'); footer.classList.add('hidden');
+            setTimeout(() => { cSec.classList.add('hidden'); dSec.classList.remove('hidden', 'opacity-0', 'translate-y-3'); dSec.classList.add('opacity-100', 'translate-y-0'); stickyBar.classList.remove('hidden'); }, 180);
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function showCatalogDOM() {
             const cSec = document.getElementById('catalog-section'), dSec = document.getElementById('detail-section');
-            dSec.classList.add('opacity-0', 'translate-y-3');
-            setTimeout(() => { dSec.classList.add('hidden'); cSec.classList.remove('hidden', 'opacity-0'); }, 200);
+            document.getElementById('detail-sticky-bar').classList.add('hidden'); dSec.classList.add('opacity-0', 'translate-y-3');
+            setTimeout(() => { dSec.classList.add('hidden'); cSec.classList.remove('hidden', 'opacity-0'); document.getElementById('main-footer').classList.remove('hidden'); }, 180);
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function openDetail(id) { history.pushState({ view: 'detail', id: id }, ''); openDetailDOM(id); }
-        function showCatalog() { if (!document.getElementById('detail-section').classList.contains('hidden')) history.back(); else showCatalogDOM(); }
-        function selectMenuCategory(cat) { if (!document.getElementById('nav-menu').classList.contains('hidden')) history.back(); filterCategory(cat, document.getElementById('btn-' + cat)); }
+        function openDetail(id) { pushOneWayState('detail'); openDetailDOM(id); }
+        function showCatalog() { if (!document.getElementById('detail-section').classList.contains('hidden')) showCatalogDOM(); resetToCatalogState(); }
 
-        window.addEventListener('popstate', (e) => {
-            if (!document.getElementById('nav-menu').classList.contains('hidden')) closeMenuDOM();
-            else if (!document.getElementById('cart-modal').classList.contains('hidden')) closeCartDOM();
-            else if (!document.getElementById('detail-section').classList.contains('hidden')) showCatalogDOM();
-            else if (e.state && e.state.view === 'detail') openDetailDOM(e.state.id);
+        function selectMenuCategory(cat) {
+            if (!document.getElementById('nav-menu').classList.contains('hidden')) closeDrawerDOM('nav-menu', 'nav-sidebar', '-translate-x-full');
+            if (!document.getElementById('detail-section').classList.contains('hidden')) showCatalogDOM();
+            resetToCatalogState(); filterCategory(cat, document.getElementById('btn-' + cat));
+        }
+
+        window.addEventListener('popstate', () => {
+            const inDetail = !document.getElementById('detail-section').classList.contains('hidden');
+            if (!document.getElementById('photo-editor-modal').classList.contains('hidden')) { closePhotoEditor(); if (inDetail) pushOneWayState('detail'); }
+            else if (!document.getElementById('nav-menu').classList.contains('hidden')) { closeDrawerDOM('nav-menu', 'nav-sidebar', '-translate-x-full'); inDetail ? pushOneWayState('detail') : (hasPushedSubState = false); }
+            else if (!document.getElementById('cart-modal').classList.contains('hidden')) { closeDrawerDOM('cart-modal', 'cart-drawer', 'translate-x-full'); inDetail ? pushOneWayState('detail') : (hasPushedSubState = false); }
+            else if (inDetail) { showCatalogDOM(); hasPushedSubState = false; }
         });
 
         function renderProducts(filter = 'all') {
-            const grid = document.getElementById('product-grid');
             const filtered = filter === 'all' ? products : products.filter(p => p.category === filter);
-            grid.innerHTML = filtered.map(p => {
-                const coverHtml = p.cover ? `<img src="${p.cover}" class="w-full aspect-[3/4] object-cover rounded-xl mb-3 group-hover:scale-102 transition duration-300">` : `<div class="aspect-[3/4] bg-slate-100 rounded-xl mb-3 flex items-center justify-center text-xs text-slate-400 font-serif italic">${p.name}</div>`;
-                const newBadge = p.isNew ? `<span class="absolute top-3 right-3 bg-[#B45309] text-white text-[9px] font-bold px-2.5 py-1 rounded-full shadow-md z-10">BARU</span>` : '';
-
-                return `
-                    <div class="relative bg-white rounded-2xl p-4 border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.02)] hover:shadow-[0_10px_30px_rgba(0,0,0,0.06)] transition-all duration-300 flex flex-col justify-between group">
-                        ${newBadge}
-                        <div>
-                            ${coverHtml}
-                            <span class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold block truncate">${p.category === 'wedding' ? 'Undangan' : 'Kartu Ucapan'}</span>
-                            <h3 class="font-serif font-bold text-sm sm:text-base text-slate-900 truncate mt-0.5">${p.name}</h3>
-                        </div>
-                        <div class="mt-3">
-                            <p class="font-bold text-[#B45309] text-xs sm:text-sm mb-3">Rp ${p.price.toLocaleString('id-ID')}</p>
-                            <div class="flex gap-2">
-                                <button onclick="openDetail(${p.id})" class="flex-1 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl transition">Detail</button>
-                                <a href="${p.orderUrl}" target="_blank" class="flex-1 py-2 bg-slate-900 hover:bg-[#B45309] text-white text-xs font-semibold rounded-xl transition text-center shadow-sm">Pesan</a>
-                            </div>
-                        </div>
-                    </div>
-                `;
+            document.getElementById('product-grid').innerHTML = filtered.map(p => {
+                const coverWrap = p.category === 'feed'
+                    ? `<div onclick="openDetail(${p.id})" class="w-full aspect-[3/4] bg-gradient-to-br from-pink-50 via-amber-50/40 to-rose-50 rounded-xl mb-3 flex flex-col items-center justify-center p-2 cursor-pointer overflow-hidden border border-pink-100/80 group-hover:scale-102 transition duration-300"><img src="${p.cover}" alt="${p.name}" onerror="this.style.display='none'" class="w-full aspect-[9/4] object-cover rounded-lg shadow-sm"><span class="text-[9px] font-bold text-[#B45309] mt-2 tracking-wide">3 Grid IG • ${TOTAL_FEED_SLOTS} Slot Foto</span></div>`
+                    : `<img src="${p.cover}" alt="${p.name}" onerror="this.outerHTML='<div class=\\'aspect-[3/4] bg-gradient-to-br from-pink-50 to-amber-50 rounded-xl mb-3 flex items-center justify-center text-xs text-slate-500 font-serif italic px-2 text-center\\'>${p.name}</div>'" class="w-full aspect-[3/4] object-cover rounded-xl mb-3 group-hover:scale-102 transition duration-300 cursor-pointer" onclick="openDetail(${p.id})">`;
+                const actionBtn = p.category === 'feed'
+                    ? `<button onclick="openDetail(${p.id})" class="flex-1 py-2 bg-slate-900 hover:bg-[#B45309] text-white text-xs font-semibold rounded-xl transition text-center shadow-sm">Isi Foto</button>`
+                    : `<a href="${p.orderUrl}" target="_blank" class="flex-1 py-2 bg-slate-900 hover:bg-[#B45309] text-white text-xs font-semibold rounded-xl transition text-center shadow-sm">Pesan</a><button onclick="addToCart(${p.id})" title="Tambah ke Keranjang" class="px-2.5 py-2 bg-amber-50 hover:bg-amber-100 text-[#B45309] border border-amber-200/70 text-xs font-bold rounded-xl transition active:scale-95">+</button>`;
+                return `<div class="relative bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.02)] hover:shadow-[0_10px_30px_rgba(0,0,0,0.06)] transition-all duration-300 flex flex-col justify-between group">${p.isNew ? '<span class="absolute top-3 right-3 bg-[#B45309] text-white text-[9px] font-bold px-2.5 py-1 rounded-full shadow-md z-10">BARU</span>' : ''}<div>${coverWrap}<span class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold block truncate">${p.category === 'wedding' ? 'Undangan' : (p.category === 'feed' ? 'Desain Feed IG' : 'Kartu Ucapan')}</span><h3 onclick="openDetail(${p.id})" class="font-serif font-bold text-sm sm:text-base text-slate-900 truncate mt-0.5 cursor-pointer hover:text-[#B45309] transition">${p.name}</h3></div><div class="mt-3"><p class="font-bold text-[#B45309] text-xs sm:text-sm mb-2.5">Rp ${p.price.toLocaleString('id-ID')}</p><div class="flex gap-1.5"><button onclick="openDetail(${p.id})" class="flex-1 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl transition">Detail</button>${actionBtn}</div></div></div>`;
             }).join('');
         }
 
@@ -433,29 +1015,25 @@
         }
 
         function updatePreviewLink(url) {
-            const val = document.getElementById('guest-name-input').value.trim();
-            const previewBtn = document.getElementById('preview-link-btn');
-            if (previewBtn) {
-                previewBtn.href = val ? `${url}?to=${encodeURIComponent(val)}` : url;
-            }
+            const val = document.getElementById('guest-name-input')?.value.trim(), btn = document.getElementById('preview-link-btn');
+            if (btn) btn.href = val ? `${url}?to=${encodeURIComponent(val)}` : url;
         }
 
         function updateAstroLink(baseUrl) {
-            const toVal = document.getElementById('recipient-input').value.trim();
-            const fromVal = document.getElementById('sender-input').value.trim();
-            const previewBtn = document.getElementById('preview-link-btn');
-            if (previewBtn) {
-                let params = [];
-                if (toVal) params.push(`to=${encodeURIComponent(toVal)}`);
-                if (fromVal) params.push(`from=${encodeURIComponent(fromVal)}`);
-                previewBtn.href = params.length > 0 ? `${baseUrl}?${params.join('&')}` : baseUrl;
+            const toVal = document.getElementById('recipient-input')?.value.trim(), fromVal = document.getElementById('sender-input')?.value.trim(), btn = document.getElementById('preview-link-btn');
+            if (btn) {
+                const params = [...(toVal ? [`to=${encodeURIComponent(toVal)}`] : []), ...(fromVal ? [`from=${encodeURIComponent(fromVal)}`] : [])];
+                btn.href = params.length ? `${baseUrl}?${params.join('&')}` : baseUrl;
             }
         }
 
-        let cart = [];
+        /* ============================================================
+           8. KERANJANG BELANJA & CHECKOUT WHATSAPP
+           ============================================================ */
         function addToCart(id) {
-            cart.push(products.find(prod => prod.id === id));
-            updateCartUI();
+            const prod = products.find(p => p.id === id);
+            if (!prod) return;
+            cart.push(prod); updateCartUI(); showToast(`${prod.name} ditambahkan ke keranjang`);
             const btn = document.getElementById('cart-btn-icon');
             btn.classList.add('scale-125', 'bg-[#B45309]', 'text-white');
             setTimeout(() => btn.classList.remove('scale-125', 'bg-[#B45309]', 'text-white'), 300);
@@ -464,25 +1042,23 @@
         function updateCartUI() {
             document.getElementById('cart-count').textContent = cart.length;
             const items = document.getElementById('cart-items'), totalEl = document.getElementById('cart-total');
-            if (cart.length === 0) { items.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">Keranjang kosong.</p>'; totalEl.textContent = 'Rp 0'; return; }
+            if (!cart.length) { items.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">Keranjang kosong.</p>'; totalEl.textContent = 'Rp 0'; return; }
             let total = 0;
-            items.innerHTML = cart.map((item, i) => {
-                total += item.price;
-                return `<div class="flex justify-between items-center bg-slate-50 p-3 rounded-2xl border border-slate-100"><div><h4 class="font-serif font-bold text-xs text-slate-900">${item.name}</h4><p class="text-[11px] text-[#B45309] font-semibold">Rp ${item.price.toLocaleString('id-ID')}</p></div><button onclick="removeFromCart(${i})" class="text-xs text-red-500 hover:underline px-2 py-1">Hapus</button></div>`;
-            }).join('');
+            items.innerHTML = cart.map((item, i) => { total += item.price; return `<div class="flex justify-between items-center bg-slate-50 p-3 rounded-2xl border border-slate-100"><div><h4 class="font-serif font-bold text-xs text-slate-900">${item.name}</h4><p class="text-[11px] text-[#B45309] font-semibold">Rp ${item.price.toLocaleString('id-ID')}</p></div><button onclick="removeFromCart(${i})" class="text-xs text-red-500 hover:underline px-2 py-1">Hapus</button></div>`; }).join('');
             totalEl.textContent = `Rp ${total.toLocaleString('id-ID')}`;
         }
 
         function removeFromCart(i) { cart.splice(i, 1); updateCartUI(); }
 
         function checkoutWhatsApp() {
-            if (cart.length === 0) { alert('Keranjang masih kosong!'); return; }
-            let msg = "Halo LUNÉVA, saya ingin memesan produk berikut:%0A", total = 0;
-            cart.forEach((item, i) => { msg += `${i + 1}. ${item.name} - Rp ${item.price.toLocaleString('id-ID')}%0A`; total += item.price; });
-            msg += `%0ATotal: Rp ${total.toLocaleString('id-ID')}%0AMohon info selanjutnya. Terima kasih.`;
-            window.open("https://wa.me/6283161711216?text=" + msg, '_blank');
+            if (!cart.length) { showToast('Keranjang masih kosong!'); return; }
+            let msg = "Halo LUNÉVA, saya ingin memesan produk berikut:\n", total = 0;
+            cart.forEach((item, i) => { msg += `${i + 1}. ${item.name} - Rp ${item.price.toLocaleString('id-ID')}\n`; total += item.price; });
+            msg += `\nTotal: Rp ${total.toLocaleString('id-ID')}\nMohon info selanjutnya. Terima kasih.`;
+            window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
         }
 
+        updateCartUI();
         renderProducts();
     </script>
 </body>
